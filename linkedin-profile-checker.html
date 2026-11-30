@@ -50,7 +50,7 @@ main input:focus,main textarea:focus,main select:focus{outline:2px solid rgba(15
 .big{font-size:28px;font-weight:700;margin:4px 0}.faq h3{font-size:17px;margin:18px 0 4px}main select,main input[type=date],main input[type=number]{font:inherit}
 .chk{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:14px}
 </style><style>.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;background:var(--card2,#EEF4F2)}.drop > b{display:block;margin-bottom:4px}
-.chk2{list-style:none;padding:0;margin:8px 0}.chk2 li{padding:7px 0;border-bottom:1px dashed var(--line)}.chk2 .pt{float:right;font-variant-numeric:tabular-nums;color:var(--muted)}.steps{margin:6px 0 0 18px;padding:0;font-size:14px}.where{display:block;margin-top:5px;padding:7px 10px;border-radius:8px;background:#EAF4F1;font-size:13.5px;line-height:1.5;color:#0B4A44}.res h3 + .where{margin:0 0 8px}</style>
+.chk2{list-style:none;padding:0;margin:8px 0}.chk2 li{padding:7px 0;border-bottom:1px dashed var(--line)}.chk2 .pt{float:right;font-variant-numeric:tabular-nums;color:var(--muted)}.steps{margin:6px 0 0 18px;padding:0;font-size:14px}.where{display:block;margin-top:5px;padding:7px 10px;border-radius:8px;background:#EAF4F1;font-size:13.5px;line-height:1.5;color:#0B4A44}.res h3 + .where{margin:0 0 8px}.hlopt{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}.hlno{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.hlopt textarea{margin:4px 0}.hlopt .row{align-items:center;justify-content:space-between}.cnt{font-size:13px;color:var(--muted)}.cnt.over{color:#A3261B;font-weight:600}</style>
 <h1>LinkedIn Profile Checker</h1><p class="upd">See your profile the way a recruiter does, then fix it. Free, no sign-up.</p>
 <div class="drop"><b>Upload your LinkedIn profile PDF</b><span class="hint small">On LinkedIn, open your profile → <b>Resources</b> (or <b>More</b>) → <b>Save to PDF</b>. Then choose that file here.</span><br>
 <input id="file" type="file" accept="application/pdf,.pdf" style="margin-top:10px"><div id="fst" class="hint small" aria-live="polite"></div></div>
@@ -215,7 +215,12 @@ Certifications: ${$('ce').value.trim()}`;
     const parts = {}; let cur = null;
     t.split('\n').forEach(l => { const h = SECS.find(s => l.trim().replace(/:$/,'').toUpperCase() === s[0]); if(h){ cur = h[0]; parts[cur] = []; } else if(cur) parts[cur].push(l); });
     if(!Object.keys(parts).length) parts.ABOUT = t.split('\n');
-    o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + SECS.filter(s => parts[s[0]]).map(([k,label],i) => { const v = parts[k].join('\n').trim(); return `<h3>${label}</h3>${where(WHERE_AI[k] || (k==='HEADLINE OPTIONS' ? 'Headline' : ''))}<textarea id="ai${i}" rows="${Math.min(16, Math.max(3, v.split('\n').length + 1))}">${esc(v)}</textarea><div class="row">${copyBtn('ai'+i)}</div>`; }).join('') + '</div>';
+    o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + SECS.filter(s => parts[s[0]]).map(([k,label],i) => { const v = parts[k].join('\n').trim();
+      if(k==='HEADLINE OPTIONS'){
+        const hs = v.split('\n').map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).filter(Boolean).slice(0,5);
+        return `<h3>${label}</h3><p class="hint small" style="margin:0 0 6px">Choose <b>one</b> headline and copy only that one. LinkedIn allows up to 220 characters.</p>${where('Headline')}` + hs.map((h,j) => { const over = h.length > 220; return `<div class="hlopt"><span class="hlno">Option ${j+1}</span><textarea id="ai${i}h${j}" rows="2">${esc(h)}</textarea><div class="row"><span class="cnt${over?' over':''}">${h.length}/220${over?' — too long, shorten before pasting':''}</span>${copyBtn('ai'+i+'h'+j)}</div></div>`; }).join('');
+      }
+      return `<h3>${label}</h3>${where(WHERE_AI[k] || (k==='HEADLINE OPTIONS' ? 'Headline' : ''))}<textarea id="ai${i}" rows="${Math.min(16, Math.max(3, v.split('\n').length + 1))}">${esc(v)}</textarea><div class="row">${copyBtn('ai'+i)}</div>`; }).join('') + '</div>';
   }catch(e){ o.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   btn.disabled = false; btn.textContent = '✨ Rewrite my profile with AI';
   o.scrollIntoView({behavior:'smooth', block:'start'});
