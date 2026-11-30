@@ -180,9 +180,9 @@ const WHERE = {
   'Contact email': 'Open your profile → <b>Contact info</b> (under your name) → ✏️ → Email → choose who can see it → Save.',
   'Custom profile URL': 'Open your profile → <b>Edit public profile &amp; URL</b> (top right) → ✏️ next to your URL → linkedin.com/in/your-name → Save. On the app: profile → ⋯ → Settings → Visibility → Edit your public profile.'
 };
-const WHERE_AI = {HEADLINE:'Headline', ABOUT:'About section', EXPERIENCE:'Experience descriptions', 'SKILLS TO ADD':'Skills'};
+const WHERE_AI = {HEADLINE:'Headline', 'HEADLINE OPTIONS':'Headline', ABOUT:'About section', EXPERIENCE:'Experience descriptions', 'SKILLS TO ADD':'Skills'};
 const where = k => WHERE[k] ? `<span class="where">📍 <b>Where on LinkedIn:</b> ${WHERE[k]}</span>` : '';
-const SECS = [['HEADLINE OPTIONS','Headline options'],['ABOUT','About section'],['EXPERIENCE','Experience descriptions'],['SKILLS TO ADD','Skills to add on LinkedIn']];
+const SECS = [['HEADLINE','Headline'],['ABOUT','About section'],['EXPERIENCE','Experience descriptions'],['SKILLS TO ADD','Skills to add on LinkedIn']];
 $('ai').onclick = async () => {
   const o = $('aiout'), hl = $('hl').value.trim(), ab = $('ab').value.trim(), ex = $('ex').value.trim();
   if(!hl && !ab && !ex){ o.innerHTML = '<p class="err">Upload your LinkedIn PDF or fill in at least the headline and experience.</p>'; return; }
@@ -192,8 +192,8 @@ $('ai').onclick = async () => {
   const p = `Improve this LinkedIn profile for recruiter search${$('tg').value.trim() ? ' for the target role "' + $('tg').value.trim() + '"' : ''}.
 Hard rules: use ONLY facts in the profile. Never invent employers, dates, tools, certifications, degrees or numbers. Never use placeholders or square brackets. Plain text, no markdown, no asterisks. Plain, confident Indian business English, no clichés like "passionate" or "results-driven".
 Output exactly these four sections, each heading in capitals on its own line:
-HEADLINE OPTIONS
-Three headlines, one per line, each under 220 characters: role | 2–4 searchable skills | field or proof point.
+HEADLINE
+ONE headline on a single line, at most 200 characters (LinkedIn allows 220): role | 2–4 searchable skills | field or proof point. Do not give options.
 ABOUT
 First person, 900 to 1,600 characters, short paragraphs: what I do, 2–3 specific results from the profile, main skills, what I am looking for.
 EXPERIENCE
@@ -213,12 +213,13 @@ Certifications: ${$('ce').value.trim()}`;
   try{
     const t = await askAI(p);
     const parts = {}; let cur = null;
-    t.split('\n').forEach(l => { const h = SECS.find(s => l.trim().replace(/:$/,'').toUpperCase() === s[0]); if(h){ cur = h[0]; parts[cur] = []; } else if(cur) parts[cur].push(l); });
+    t.split('\n').forEach(l => { const lu = l.trim().replace(/:$/,'').toUpperCase(); const h = SECS.find(s => lu === s[0] || (s[0]==='HEADLINE' && lu==='HEADLINE OPTIONS')); if(h){ cur = h[0]; parts[cur] = []; } else if(cur) parts[cur].push(l); });
     if(!Object.keys(parts).length) parts.ABOUT = t.split('\n');
     o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + SECS.filter(s => parts[s[0]]).map(([k,label],i) => { const v = parts[k].join('\n').trim();
-      if(k==='HEADLINE OPTIONS'){
-        const hs = v.split('\n').map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).filter(Boolean).slice(0,5);
-        return `<h3>${label}</h3><p class="hint small" style="margin:0 0 6px">Choose <b>one</b> headline and copy only that one. LinkedIn allows up to 220 characters.</p>${where('Headline')}` + hs.map((h,j) => { const over = h.length > 220; return `<div class="hlopt"><span class="hlno">Option ${j+1}</span><textarea id="ai${i}h${j}" rows="2">${esc(h)}</textarea><div class="row"><span class="cnt${over?' over':''}">${h.length}/220${over?' — too long, shorten before pasting':''}</span>${copyBtn('ai'+i+'h'+j)}</div></div>`; }).join('');
+      if(k==='HEADLINE'){
+        let h = (v.split('\n').map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).filter(Boolean)[0] || '');
+        if(h.length > 220){ const cut = h.lastIndexOf(' | ', 220); h = cut > 60 ? h.slice(0, cut) : h.slice(0, 220).replace(/\s+\S*$/, ''); }
+        return `<h3>${label}</h3>${where('Headline')}<div class="hlopt"><textarea id="ai${i}" rows="2">${esc(h)}</textarea><div class="row"><span class="cnt">${h.length}/220 characters</span>${copyBtn('ai'+i)}</div></div>`;
       }
       return `<h3>${label}</h3>${where(WHERE_AI[k] || (k==='HEADLINE OPTIONS' ? 'Headline' : ''))}<textarea id="ai${i}" rows="${Math.min(16, Math.max(3, v.split('\n').length + 1))}">${esc(v)}</textarea><div class="row">${copyBtn('ai'+i)}</div>`; }).join('') + '</div>';
   }catch(e){ o.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
