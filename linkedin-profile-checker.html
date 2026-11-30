@@ -190,12 +190,12 @@ $('ai').onclick = async () => {
   o.innerHTML = '<div class="res"><p class="hint" style="margin:0">⏳ Rewriting your profile with AI… this can take up to a minute. Your result will appear here.</p></div>';
   o.scrollIntoView({behavior:'smooth', block:'center'});
   const p = `Improve this LinkedIn profile for recruiter search${$('tg').value.trim() ? ' for the target role "' + $('tg').value.trim() + '"' : ''}.
-Hard rules: use ONLY facts in the profile. Never invent employers, dates, tools, certifications, degrees or numbers. Never use placeholders or square brackets. Plain text, no markdown, no asterisks. Plain, confident Indian business English, no clichés like "passionate" or "results-driven".
+Hard rules: use ONLY facts in the profile. Never invent employers, dates, tools, certifications, degrees or numbers. Never use placeholders or square brackets. Plain text, no markdown, no asterisks. Copy degree names, job titles, company names and tools exactly as written in the profile; never rename or expand them (for example do not turn "Electrical Engineering" into "Electrical and Electronics"). Plain, confident Indian business English. Never use these words or phrases: passionate, results-driven, leverage, synergy, dynamic, cutting-edge, cyber-resilience, digital transformation, drive innovation, seeking opportunities, based in, currently employed at, tenure, hands-on exposure.
 Output exactly these four sections, each heading in capitals on its own line:
 HEADLINE
 ONE headline on a single line, at most 200 characters (LinkedIn allows 220): role | 2–4 searchable skills | field or proof point. Do not give options.
 ABOUT
-First person, 900 to 1,600 characters, short paragraphs: what I do, 2–3 specific results from the profile, main skills, what I am looking for.
+First person, 900 to 1,600 characters, 3 or 4 short paragraphs. Open with what I actually do and for whom (for example "I configure and commission SCADA systems for metro and railway projects"), not with "I am a ... based in ...". Do not mention my city: LinkedIn already shows it. Then 2–3 specific things I have done from the profile, my main skills and tools, and one plain sentence on the kind of role I want next.
 EXPERIENCE
 For each role: a line "Title, Company" then 3 to 5 lines starting with "• ", each a result-focused point using only facts given.
 SKILLS TO ADD
