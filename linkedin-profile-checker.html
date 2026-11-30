@@ -216,6 +216,14 @@ Certifications: ${$('ce').value.trim()}`;
     t.split('\n').forEach(l => { const lu = l.trim().replace(/:$/,'').toUpperCase(); const h = SECS.find(s => lu === s[0] || (s[0]==='HEADLINE' && lu==='HEADLINE OPTIONS')); if(h){ cur = h[0]; parts[cur] = []; } else if(cur) parts[cur].push(l); });
     if(!Object.keys(parts).length) parts.ABOUT = t.split('\n');
     o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + SECS.filter(s => parts[s[0]]).map(([k,label],i) => { const v = parts[k].join('\n').trim();
+      if(k==='EXPERIENCE'){
+        const jobs = []; let cur = null;
+        v.split('\n').forEach(l => { const t = l.trim(); if(!t) return; if(/^[•\-*]/.test(t)){ if(!cur){ cur = {title:'', lines:[]}; jobs.push(cur); } cur.lines.push('• ' + t.replace(/^[•\-*]\s*/, '')); } else { cur = {title:t, lines:[]}; jobs.push(cur); } });
+        const js = jobs.filter(j => j.lines.length);
+        if(js.length > 1 || (js.length === 1 && js[0].title)){
+          return `<h3>${label}</h3>${where('Experience descriptions')}${js.length > 1 ? `<p class="hint small" style="margin:0 0 6px">${js.length} jobs found. Copy each one into the <b>Description</b> of the matching job on LinkedIn.</p>` : ''}` + js.map((j,n) => `<div class="hlopt"><span class="hlno" style="text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--ink)">Job ${n+1}${j.title ? ': ' + esc(j.title) : ''}</span><textarea id="ai${i}j${n}" rows="${Math.min(10, j.lines.length + 2)}">${esc(j.lines.join('\n'))}</textarea><div class="row"><span class="cnt">${j.lines.join('\n').length}/2,000 characters</span>${copyBtn('ai'+i+'j'+n)}</div></div>`).join('');
+        }
+      }
       if(k==='HEADLINE'){
         let h = (v.split('\n').map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).filter(Boolean)[0] || '');
         if(h.length > 220){ const cut = h.lastIndexOf(' | ', 220); h = cut > 60 ? h.slice(0, cut) : h.slice(0, 220).replace(/\s+\S*$/, ''); }
