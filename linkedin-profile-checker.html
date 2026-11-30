@@ -59,7 +59,7 @@ main input:focus,main textarea:focus,main select:focus{outline:2px solid rgba(15
 <div class="grid2"><div><label class="lbl" for="url">Profile URL</label><input id="url" placeholder="linkedin.com/in/yourname"></div><div><label class="lbl" for="loc">Location</label><input id="loc" placeholder="e.g. New Delhi, India"></div></div>
 <label class="lbl" for="ab">About section</label><textarea id="ab" rows="5" placeholder="Your About / Summary text"></textarea>
 <label class="lbl" for="ex">Experience <span class="hint small">(each job: title and company on one line, then what you did)</span></label><textarea id="ex" rows="7"></textarea>
-<div class="grid2"><div><label class="lbl" for="sk">Skills listed</label><input id="sk" placeholder="comma separated"></div><div><label class="lbl" for="ed">Education</label><input id="ed" placeholder="e.g. B.Tech, Electrical Engineering"></div></div>
+<div class="grid2"><div><label class="lbl" for="sk">Skills listed</label><input id="sk" placeholder="comma separated"><p class="hint small" id="skNote" style="margin:4px 0 0">LinkedIn’s PDF includes only your <b>top 3 skills</b>. Type your other LinkedIn skills here too, so we don’t suggest ones you already have.</p></div><div><label class="lbl" for="ed">Education</label><input id="ed" placeholder="e.g. B.Tech, Electrical Engineering"></div></div>
 <div class="grid2"><div><label class="lbl" for="ce">Certifications <span class="hint small">(optional)</span></label><input id="ce"></div><div><label class="lbl" for="tg">Job you want next <span class="hint small">(optional)</span></label><input id="tg" placeholder="e.g. Senior Data Analyst"></div></div>
 <div class="row"><button class="btn primary" type="button" id="go">Check my profile</button><button class="btn" type="button" id="ai">✨ Rewrite my profile with AI</button></div>
 <div id="out"></div><div id="aiout"></div>
@@ -129,7 +129,7 @@ $('file').onchange = async e => {
   st.textContent = 'Reading your profile…';
   try{ li = await readLinkedIn(f);
     if(!li.headline && !li.about && !li.ex) throw new Error('empty');
-    $('hl').value = li.headline; $('url').value = li.url; $('loc').value = li.loc; $('ab').value = li.about; $('ex').value = li.ex; $('sk').value = li.skills; $('ed').value = li.edu; $('ce').value = li.certs;
+    $('hl').value = li.headline; $('url').value = li.url; $('loc').value = li.loc; $('ab').value = li.about; $('ex').value = li.ex; $('sk').value = li.skills; $('ed').value = li.edu; $('ce').value = li.certs; if(li.skills && li.skills.split(',').filter(x=>x.trim()).length <= 3){ $('skNote').innerHTML = '⚠️ Your PDF shows only your <b>top 3 skills</b> (LinkedIn puts only these in the PDF). Add your other LinkedIn skills here, separated by commas, for an accurate score and new suggestions only.'; $('skNote').style.color = '#8A5A00'; }
     st.textContent = `Read the profile of ${li.name || 'this person'}. Check the boxes below, then press Check my profile.`; $('go').click();
   }catch(err){ st.textContent = err.message==='load' ? 'The PDF reader could not load. Check your internet and try again.' : 'Could not read this PDF. Make sure it is the PDF from LinkedIn’s “Save to PDF”, or fill the boxes yourself.'; }
 };
@@ -153,7 +153,7 @@ function score(){
     else { p = Math.round(14 * withDesc / jobs.length) + Math.round(6 * nums / jobs.length); t = withDesc < jobs.length ? `${jobs.length - withDesc} of ${jobs.length} roles have little or no description. Add 3–5 lines with results.` : nums < jobs.length ? 'Add numbers to your role descriptions (sites, systems, %, time saved).' : 'Every role has a description with results.'; }
     C.push(['Experience descriptions', p, 20, t]); }
   { const n = sk.length, p = n >= 15 ? 10 : n >= 5 ? 7 : n >= 3 ? 5 : n ? 2 : 0;
-    C.push(['Skills', p, 10, !n ? 'No skills found. Add 20–50 skills on LinkedIn using the exact names in job posts, and pin the 3 that matter most for your next job.' : n <= 3 ? `The PDF shows only your top ${n} skill${n>1?'s':''}. Make sure you have 20–50 skills listed on LinkedIn, and pin the 3 that matter most for your next job.` : n < 15 ? 'Add more skills (aim for 20–50) using the exact names in job posts.' : 'A good list of skills.']); }
+    C.push(['Skills', p, 10, !n ? 'No skills found. Add 20–50 skills on LinkedIn using the exact names in job posts, and pin the 3 that matter most for your next job.' : n <= 3 ? `Only ${n} skill${n>1?'s':''} shown. LinkedIn’s PDF includes just your top 3, so add your other LinkedIn skills in the Skills box above for an accurate check. Aim for 20–50 skills and pin the 3 that matter most.` : n < 15 ? 'Add more skills (aim for 20–50) using the exact names in job posts.' : 'A good list of skills.']); }
   { const custom = /linkedin\.com\/in\/[a-z0-9\-]+/i.test(url) && !/-[0-9a-f]{6,}\/?$/i.test(url) && !/\d{4,}\/?$/.test(url);
     C.push(['Custom profile URL', !url ? 0 : custom ? 10 : 3, 10, !url ? 'Add your profile URL here to check it.' : custom ? 'Clean, easy to share.' : 'Your URL ends in random characters. Change it to your name under “Edit public profile and URL”.']); }
   C.push(['Location', $('loc').value.trim() ? 5 : 0, 5, $('loc').value.trim() ? 'Set. Recruiters filter by city.' : 'Add your city. Recruiters filter candidates by location.']);
@@ -238,7 +238,7 @@ Certifications: ${$('ce').value.trim()}`;
       }
       if(k==='SKILLS TO ADD'){
         const list = v.split(/,\s*/).map(x => x.trim()).filter(Boolean);
-        return `<h3>${label}</h3>${where('Skills')}<p class="hint small" style="margin:0 0 6px">LinkedIn adds <b>one skill at a time</b>. Tap a skill to copy it, paste it in the Skill box, pick it from the list, then come back for the next one. Add only skills you have really used.</p><div class="skchips">` + list.map(x => `<button type="button" class="skchip" data-skill="${esc(x)}">${esc(x)}</button>`).join('') + `</div>`;
+        return `<h3>${label}</h3>${where('Skills')}<p class="hint small" style="margin:0 0 6px">LinkedIn adds <b>one skill at a time</b>. Tap a skill to copy it, paste it in the Skill box, pick it from the list, then come back for the next one. Add only skills you have really used. Already have one on LinkedIn? Skip it: LinkedIn’s PDF shows only your top 3 skills, so we can’t see the rest.</p><div class="skchips">` + list.map(x => `<button type="button" class="skchip" data-skill="${esc(x)}">${esc(x)}</button>`).join('') + `</div>`;
       }
       if(k==='HEADLINE'){
         let h = (v.split('\n').map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).filter(Boolean)[0] || '');
