@@ -138,8 +138,8 @@ function score(){
   const C = [];
   { let p = 0, t; if(!hl){ t = 'No headline. It is the first thing recruiters see in search.'; }
     else { const generic = /^[^|•,]{3,60}\bat\b[^|•,]{2,60}$/i.test(hl) || /^(student|fresher|seeking|looking for)/i.test(hl);
-      p = 8 + (hl.length >= 60 ? 6 : hl.length >= 35 ? 3 : 0) + (/[|•,]/.test(hl) ? 6 : 0); if(generic) p = Math.min(p, 9);
-      t = generic ? 'Your headline is only a job title and company. Add the skills and tools recruiters search for.' : p >= 18 ? 'Clear role and searchable skills.' : 'Make it longer (60+ characters) with your role and 2–3 key skills, separated by “|”.'; }
+      p = 8 + (hl.length >= 150 ? 6 : hl.length >= 100 ? 1 : 0) + (/[|•,]/.test(hl) ? 6 : 0); if(generic) p = Math.min(p, 9);
+      t = generic ? 'Your headline is only a job title and company. Add the skills and tools recruiters search for.' : p >= 18 ? 'Clear role, searchable skills and good use of the 220 characters.' : `Only ${hl.length} of 220 characters used. Make it 150–215 characters: your role, 4–6 skills and tools, and your field, separated by “|”.`; }
     C.push(['Headline', Math.min(p,20), 20, t]); }
   { let p = 0, t; const n = ab.length;
     if(!n) t = 'No About section. Write 1,000–2,000 characters about your work, results and skills.';
@@ -194,7 +194,7 @@ $('ai').onclick = async () => {
   const weakJobs = jobsIn.filter(j => { const d = j.split('\n').slice(1).join(' '); return d.length < 80 || !/\d/.test(d.replace(/\b(19|20)\d{2}\b/g,'')); });
   const NEED = { HEADLINE: !ok('Headline'), ABOUT: !ok('About section'), EXPERIENCE: weakJobs.length > 0, 'SKILLS TO ADD': true };
   const SPEC = {
-    HEADLINE: 'ONE headline on a single line, at most 200 characters (LinkedIn allows 220): role | 2–4 searchable skills | field or proof point. Do not give options.',
+    HEADLINE: 'ONE headline on a single line, between 160 and 215 characters long (LinkedIn allows 220, so use the space): role | 4–6 searchable skills, tools or protocols | field or industry | one proof point written in the profile. Separate parts with " | ". Do not give options.',
     ABOUT: 'First person, 900 to 1,600 characters, 3 or 4 short paragraphs. Open with what I actually do and for whom, not with "I am a ... based in ...". Do not mention my city. Then 2–3 specific things I have done that are written in the profile, my main skills and tools, and one plain sentence on the kind of role I want next.',
     EXPERIENCE: 'Rewrite ONLY these roles (the others are already good): ' + weakJobs.map(j => '"' + j.split('\n')[0].trim() + '"').join('; ') + '. For each: a line "Title, Company" then 2 to 5 lines starting with "• ". Use only duties and facts written for that role. If a role has little detail, write fewer, shorter lines; never add duties, projects, training, numbers or achievements that are not written.',
     'SKILLS TO ADD': 'One comma-separated line of 10 to 20 NEW skills that are not already in my Skills list, that fit this profile and the target role, using the exact names used in job posts. Only skills, tools, protocols and methods: never job titles, company names, places, exams, degrees or course names, and no duplicates.'
