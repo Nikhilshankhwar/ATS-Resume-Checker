@@ -50,7 +50,7 @@ main input:focus,main textarea:focus,main select:focus{outline:2px solid rgba(15
 .big{font-size:28px;font-weight:700;margin:4px 0}.faq h3{font-size:17px;margin:18px 0 4px}main select,main input[type=date],main input[type=number]{font:inherit}
 .chk{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:14px}
 </style><style>.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;background:var(--card2,#EEF4F2)}.drop > b{display:block;margin-bottom:4px}
-.chk2{list-style:none;padding:0;margin:8px 0}.chk2 li{padding:7px 0;border-bottom:1px dashed var(--line)}.chk2 .pt{float:right;font-variant-numeric:tabular-nums;color:var(--muted)}.steps{margin:6px 0 0 18px;padding:0;font-size:14px}</style>
+.chk2{list-style:none;padding:0;margin:8px 0}.chk2 li{padding:7px 0;border-bottom:1px dashed var(--line)}.chk2 .pt{float:right;font-variant-numeric:tabular-nums;color:var(--muted)}.steps{margin:6px 0 0 18px;padding:0;font-size:14px}.where{display:block;margin-top:5px;padding:7px 10px;border-radius:8px;background:#EAF4F1;font-size:13.5px;line-height:1.5;color:#0B4A44}.res h3 + .where{margin:0 0 8px}</style>
 <h1>LinkedIn Profile Checker</h1><p class="upd">See your profile the way a recruiter does, then fix it. Free, no sign-up.</p>
 <div class="drop"><b>Upload your LinkedIn profile PDF</b><span class="hint small">On LinkedIn, open your profile → <b>Resources</b> (or <b>More</b>) → <b>Save to PDF</b>. Then choose that file here.</span><br>
 <input id="file" type="file" accept="application/pdf,.pdf" style="margin-top:10px"><div id="fst" class="hint small" aria-live="polite"></div></div>
@@ -153,7 +153,7 @@ function score(){
     else { p = Math.round(14 * withDesc / jobs.length) + Math.round(6 * nums / jobs.length); t = withDesc < jobs.length ? `${jobs.length - withDesc} of ${jobs.length} roles have little or no description. Add 3–5 lines with results.` : nums < jobs.length ? 'Add numbers to your role descriptions (sites, systems, %, time saved).' : 'Every role has a description with results.'; }
     C.push(['Experience descriptions', p, 20, t]); }
   { const n = sk.length, p = n >= 15 ? 10 : n >= 5 ? 7 : n >= 3 ? 5 : n ? 2 : 0;
-    C.push(['Skills', p, 10, n <= 3 ? `The PDF shows only your top ${n||0} skills. Make sure you have 20–50 skills listed on LinkedIn, and pin the 3 that matter most for your next job.` : n < 15 ? 'Add more skills (aim for 20–50) using the exact names in job posts.' : 'A good list of skills.']); }
+    C.push(['Skills', p, 10, !n ? 'No skills found. Add 20–50 skills on LinkedIn using the exact names in job posts, and pin the 3 that matter most for your next job.' : n <= 3 ? `The PDF shows only your top ${n} skill${n>1?'s':''}. Make sure you have 20–50 skills listed on LinkedIn, and pin the 3 that matter most for your next job.` : n < 15 ? 'Add more skills (aim for 20–50) using the exact names in job posts.' : 'A good list of skills.']); }
   { const custom = /linkedin\.com\/in\/[a-z0-9\-]+/i.test(url) && !/-[0-9a-f]{6,}\/?$/i.test(url) && !/\d{4,}\/?$/.test(url);
     C.push(['Custom profile URL', !url ? 0 : custom ? 10 : 3, 10, !url ? 'Add your profile URL here to check it.' : custom ? 'Clean, easy to share.' : 'Your URL ends in random characters. Change it to your name under “Edit public profile and URL”.']); }
   C.push(['Location', $('loc').value.trim() ? 5 : 0, 5, $('loc').value.trim() ? 'Set. Recruiters filter by city.' : 'Add your city. Recruiters filter candidates by location.']);
@@ -164,11 +164,24 @@ function score(){
 }
 $('go').onclick = () => {
   const C = score(), tot = C.reduce((a,c)=>a+c[1],0), col = tot>=75 ? '#1E7F4F' : tot>=50 ? '#B86E00' : '#A3261B';
-  $('out').innerHTML = `<div class="res"><p style="margin:0">Profile score</p><p class="big" style="color:${col}">${tot}/100</p><ul class="chk2">${C.map(([n,p,m,t])=>`<li>${p>=m*0.8?'✅':p>=m*0.4?'⚠️':'❌'} <b>${n}</b><span class="pt">${p}/${m}</span><br><span class="hint small">${esc(t)}</span></li>`).join('')}</ul>
+  $('out').innerHTML = `<div class="res"><p style="margin:0">Profile score</p><p class="big" style="color:${col}">${tot}/100</p><ul class="chk2">${C.map(([n,p,m,t])=>`<li>${p>=m*0.8?'✅':p>=m*0.4?'⚠️':'❌'} <b>${n}</b><span class="pt">${p}/${m}</span><br><span class="hint small">${esc(t)}</span>${p<m ? where(n) : ''}</li>`).join('')}</ul>
    <p class="hint small">Press <b>Rewrite my profile with AI</b> for a new headline, About section and experience text you can paste into LinkedIn.</p></div>`;
   const b = $('go'); b.textContent = 'Checked ✓'; setTimeout(()=>{ b.textContent = 'Check my profile'; }, 1600);
   $('out').scrollIntoView({behavior:'smooth', block:'start'});
 };
+const WHERE = {
+  'Headline': 'Open your profile → tap the ✏️ pencil next to your name (Edit intro) → <b>Headline</b> → paste → Save.',
+  'About section': 'Open your profile → <b>About</b> → ✏️ pencil → paste → Save. No About section yet? Tap <b>Add profile section → Core → Add about</b>.',
+  'Experience descriptions': 'Open your profile → <b>Experience</b> → ✏️ pencil → ✏️ next to the job → <b>Description</b> → paste → Save. Repeat for each job.',
+  'Skills': 'Open your profile → <b>Skills</b> → <b>+</b> (Add skill) → type one skill → pick it from the list → Save. Repeat for each skill.',
+  'Location': 'Open your profile → ✏️ Edit intro → <b>Location</b> (country and city) → Save.',
+  'Education': 'Open your profile → <b>Education</b> → <b>+</b> to add or ✏️ to edit → school, degree, field of study → Save.',
+  'Certifications': 'Open your profile → <b>Add profile section → Recommended → Add licenses &amp; certifications</b> → Save.',
+  'Contact email': 'Open your profile → <b>Contact info</b> (under your name) → ✏️ → Email → choose who can see it → Save.',
+  'Custom profile URL': 'Open your profile → <b>Edit public profile &amp; URL</b> (top right) → ✏️ next to your URL → linkedin.com/in/your-name → Save. On the app: profile → ⋯ → Settings → Visibility → Edit your public profile.'
+};
+const WHERE_AI = {HEADLINE:'Headline', ABOUT:'About section', EXPERIENCE:'Experience descriptions', 'SKILLS TO ADD':'Skills'};
+const where = k => WHERE[k] ? `<span class="where">📍 <b>Where on LinkedIn:</b> ${WHERE[k]}</span>` : '';
 const SECS = [['HEADLINE OPTIONS','Headline options'],['ABOUT','About section'],['EXPERIENCE','Experience descriptions'],['SKILLS TO ADD','Skills to add on LinkedIn']];
 $('ai').onclick = async () => {
   const o = $('aiout'), hl = $('hl').value.trim(), ab = $('ab').value.trim(), ex = $('ex').value.trim();
@@ -202,7 +215,7 @@ Certifications: ${$('ce').value.trim()}`;
     const parts = {}; let cur = null;
     t.split('\n').forEach(l => { const h = SECS.find(s => l.trim().replace(/:$/,'').toUpperCase() === s[0]); if(h){ cur = h[0]; parts[cur] = []; } else if(cur) parts[cur].push(l); });
     if(!Object.keys(parts).length) parts.ABOUT = t.split('\n');
-    o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + SECS.filter(s => parts[s[0]]).map(([k,label],i) => { const v = parts[k].join('\n').trim(); return `<h3>${label}</h3><textarea id="ai${i}" rows="${Math.min(16, Math.max(3, v.split('\n').length + 1))}">${esc(v)}</textarea><div class="row">${copyBtn('ai'+i)}</div>`; }).join('') + '</div>';
+    o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + SECS.filter(s => parts[s[0]]).map(([k,label],i) => { const v = parts[k].join('\n').trim(); return `<h3>${label}</h3>${where(WHERE_AI[k] || (k==='HEADLINE OPTIONS' ? 'Headline' : ''))}<textarea id="ai${i}" rows="${Math.min(16, Math.max(3, v.split('\n').length + 1))}">${esc(v)}</textarea><div class="row">${copyBtn('ai'+i)}</div>`; }).join('') + '</div>';
   }catch(e){ o.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   btn.disabled = false; btn.textContent = '✨ Rewrite my profile with AI';
   o.scrollIntoView({behavior:'smooth', block:'start'});
