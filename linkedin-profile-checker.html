@@ -166,12 +166,16 @@ $('go').onclick = () => {
   const C = score(), tot = C.reduce((a,c)=>a+c[1],0), col = tot>=75 ? '#1E7F4F' : tot>=50 ? '#B86E00' : '#A3261B';
   $('out').innerHTML = `<div class="res"><p style="margin:0">Profile score</p><p class="big" style="color:${col}">${tot}/100</p><ul class="chk2">${C.map(([n,p,m,t])=>`<li>${p>=m*0.8?'✅':p>=m*0.4?'⚠️':'❌'} <b>${n}</b><span class="pt">${p}/${m}</span><br><span class="hint small">${esc(t)}</span></li>`).join('')}</ul>
    <p class="hint small">Press <b>Rewrite my profile with AI</b> for a new headline, About section and experience text you can paste into LinkedIn.</p></div>`;
+  const b = $('go'); b.textContent = 'Checked ✓'; setTimeout(()=>{ b.textContent = 'Check my profile'; }, 1600);
+  $('out').scrollIntoView({behavior:'smooth', block:'start'});
 };
 const SECS = [['HEADLINE OPTIONS','Headline options'],['ABOUT','About section'],['EXPERIENCE','Experience descriptions'],['SKILLS TO ADD','Skills to add on LinkedIn']];
 $('ai').onclick = async () => {
   const o = $('aiout'), hl = $('hl').value.trim(), ab = $('ab').value.trim(), ex = $('ex').value.trim();
   if(!hl && !ab && !ex){ o.innerHTML = '<p class="err">Upload your LinkedIn PDF or fill in at least the headline and experience.</p>'; return; }
-  o.innerHTML = '<p class="hint">Rewriting your profile… this can take up to a minute.</p>';
+  const btn = $('ai'); btn.disabled = true; btn.textContent = 'Rewriting… ⏳';
+  o.innerHTML = '<div class="res"><p class="hint" style="margin:0">⏳ Rewriting your profile with AI… this can take up to a minute. Your result will appear here.</p></div>';
+  o.scrollIntoView({behavior:'smooth', block:'center'});
   const p = `Improve this LinkedIn profile for recruiter search${$('tg').value.trim() ? ' for the target role "' + $('tg').value.trim() + '"' : ''}.
 Hard rules: use ONLY facts in the profile. Never invent employers, dates, tools, certifications, degrees or numbers. Never use placeholders or square brackets. Plain text, no markdown, no asterisks. Plain, confident Indian business English, no clichés like "passionate" or "results-driven".
 Output exactly these four sections, each heading in capitals on its own line:
@@ -200,6 +204,8 @@ Certifications: ${$('ce').value.trim()}`;
     if(!Object.keys(parts).length) parts.ABOUT = t.split('\n');
     o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + SECS.filter(s => parts[s[0]]).map(([k,label],i) => { const v = parts[k].join('\n').trim(); return `<h3>${label}</h3><textarea id="ai${i}" rows="${Math.min(16, Math.max(3, v.split('\n').length + 1))}">${esc(v)}</textarea><div class="row">${copyBtn('ai'+i)}</div>`; }).join('') + '</div>';
   }catch(e){ o.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  btn.disabled = false; btn.textContent = '✨ Rewrite my profile with AI';
+  o.scrollIntoView({behavior:'smooth', block:'start'});
 };
 </script></div></main>
 <footer class="foot">© 2026 Resume SAT · <a href="guides.html">Guides</a><a href="tools.html">Free tools</a><a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></footer>
