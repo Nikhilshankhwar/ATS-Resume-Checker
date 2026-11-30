@@ -143,14 +143,14 @@ function score(){
     C.push(['Headline', Math.min(p,20), 20, t]); }
   { let p = 0, t; const n = ab.length;
     if(!n) t = 'No About section. Write 1,000–2,000 characters about your work, results and skills.';
-    else { p = (n >= 1000 ? 12 : n >= 600 ? 9 : n >= 250 ? 5 : 2) + (/\d/.test(ab) ? 5 : 0) + (sk.filter(s => ab.toLowerCase().includes(s.toLowerCase())).length >= 2 || /skills|tools|expertise|specialis/i.test(ab) ? 3 : 0);
-      t = n < 600 ? `Only ${n} characters. Aim for 1,000–2,000.` : !/\d/.test(ab) ? 'Add 2 or 3 results with numbers.' : 'Good length with real results.'; }
+    else { p = (n >= 900 ? 15 : n >= 600 ? 11 : n >= 250 ? 6 : 2) + (/\d/.test(ab) ? 2 : 0) + (sk.filter(s => ab.toLowerCase().includes(s.toLowerCase())).length >= 2 || /skills|tools|expertise|specialis/i.test(ab) ? 3 : 0);
+      t = n < 600 ? `Only ${n} characters. Aim for 900–2,000.` : n < 900 ? `${n} characters. A little more detail (900–2,000) helps recruiters.` : !/\d/.test(ab) ? 'Good length. Tip: if you know them, add 1 or 2 results with numbers. Don’t make them up.' : 'Good length with real results.'; }
     C.push(['About section', Math.min(p,20), 20, t]); }
   { const jobs = ex ? ex.split(/\n\s*\n/).map(j => j.split('\n')) : [];
     const withDesc = jobs.filter(j => j.slice(1).join(' ').length >= 80).length, nums = jobs.filter(j => /\d/.test(j.slice(1).join(' ').replace(/\b(19|20)\d{2}\b/g,''))).length;
     let p = 0, t;
     if(!jobs.length) t = 'No experience found. Add each job with 3–5 lines on what you did.';
-    else { p = Math.round(14 * withDesc / jobs.length) + Math.round(6 * nums / jobs.length); t = withDesc < jobs.length ? `${jobs.length - withDesc} of ${jobs.length} roles have little or no description. Add 3–5 lines with results.` : nums < jobs.length ? 'Add numbers to your role descriptions (sites, systems, %, time saved).' : 'Every role has a description with results.'; }
+    else { p = Math.round(17 * withDesc / jobs.length) + Math.round(3 * nums / jobs.length); t = withDesc < jobs.length ? `${jobs.length - withDesc} of ${jobs.length} roles have little or no description. Add 3–5 lines with results.` : nums < jobs.length ? 'Good descriptions. Tip: if you know them, add numbers (stations, RTUs, %, time saved). Recruiters notice numbers. Don’t make them up.' : 'Every role has a description with results.'; }
     C.push(['Experience descriptions', p, 20, t]); }
   { const n = sk.length, p = n >= 15 ? 10 : n >= 5 ? 7 : n >= 3 ? 5 : n ? 2 : 0;
     C.push(['Skills', p, 10, !n ? 'No skills found. Add 20–50 skills on LinkedIn using the exact names in job posts, and pin the 3 that matter most for your next job.' : n <= 3 ? `Only ${n} skill${n>1?'s':''} shown. LinkedIn’s PDF includes just your top 3, so add your other LinkedIn skills in the Skills box above for an accurate check. Aim for 20–50 skills and pin the 3 that matter most.` : n < 15 ? 'Add more skills (aim for 20–50) using the exact names in job posts.' : 'A good list of skills.']); }
@@ -191,7 +191,7 @@ $('ai').onclick = async () => {
   o.scrollIntoView({behavior:'smooth', block:'center'});
   const Cs = score(), ok = name => { const c = Cs.find(x => x[0] === name); return !!c && c[1] >= c[2] * 0.8; };
   const jobsIn = ex ? ex.split(/\n\s*\n/).map(j => j.trim()).filter(Boolean) : [];
-  const weakJobs = jobsIn.filter(j => { const d = j.split('\n').slice(1).join(' '); return d.length < 80 || !/\d/.test(d.replace(/\b(19|20)\d{2}\b/g,'')); });
+  const weakJobs = jobsIn.filter(j => j.split('\n').slice(1).join(' ').replace(/[•\-*]/g,' ').trim().length < 80);
   const NEED = { HEADLINE: !ok('Headline'), ABOUT: !ok('About section'), EXPERIENCE: weakJobs.length > 0, 'SKILLS TO ADD': true };
   const SPEC = {
     HEADLINE: 'ONE headline on a single line, between 160 and 215 characters long (LinkedIn allows 220, so use the space): role | 4–6 searchable skills, tools or protocols | field or industry | one proof point written in the profile. Separate parts with " | ". Do not give options.',
