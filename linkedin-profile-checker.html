@@ -138,8 +138,8 @@ function score(){
   const C = [];
   { let p = 0, t; if(!hl){ t = 'No headline. It is the first thing recruiters see in search.'; }
     else { const generic = /^[^|•,]{3,60}\bat\b[^|•,]{2,60}$/i.test(hl) || /^(student|fresher|seeking|looking for)/i.test(hl);
-      p = 8 + (hl.length >= 150 ? 6 : hl.length >= 100 ? 1 : 0) + (/[|•,]/.test(hl) ? 6 : 0); if(generic) p = Math.min(p, 9);
-      t = generic ? 'Your headline is only a job title and company. Add the skills and tools recruiters search for.' : p >= 18 ? 'Clear role, searchable skills and good use of the 220 characters.' : `Only ${hl.length} of 220 characters used. Make it 150–215 characters: your role, 4–6 skills and tools, and your field, separated by “|”.`; }
+      p = 8 + (hl.length >= 150 ? 6 : hl.length >= 100 ? 4 : 0) + (/[|•,]/.test(hl) ? 6 : 0); if(generic) p = Math.min(p, 9);
+      t = generic ? 'Your headline is only a job title and company. Add the skills and tools recruiters search for.' : p >= 18 ? (hl.length >= 150 ? 'Clear role, searchable skills and good use of the 220 characters.' : `Good headline: clear role and searchable skills. Optional: ${220 - hl.length} characters are still free if you want to add 1 or 2 more skills.`) : `Only ${hl.length} of 220 characters used. Make it 150–215 characters: your role, 4–6 skills and tools, and your field, separated by “|”.`; }
     C.push(['Headline', Math.min(p,20), 20, t]); }
   { let p = 0, t; const n = ab.length;
     if(!n) t = 'No About section. Write 1,000–2,000 characters about your work, results and skills.';
