@@ -219,6 +219,23 @@ Certifications: ${$('ce').value.trim()}`;
     const parts = {}; let cur = null;
     t.split('\n').forEach(l => { const lu = l.trim().replace(/:$/,'').toUpperCase(); const h = SECS.find(s => lu === s[0] || (s[0]==='HEADLINE' && lu==='HEADLINE OPTIONS')); if(h){ cur = h[0]; parts[cur] = []; } else if(cur) parts[cur].push(l); });
     if(!Object.keys(parts).length) parts.ABOUT = t.split('\n');
+    if(NEED.HEADLINE){
+      const clean = x => (x || '').split('\n').map(y => y.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').replace(/^headline\s*:\s*/i, '').trim()).filter(y => y && !/^headline( options)?:?$/i.test(y))[0] || '';
+      let h = clean((parts.HEADLINE || []).join('\n'));
+      const weak = x => x.length < 150 || x.toLowerCase().replace(/\W/g,'') === hl.toLowerCase().replace(/\W/g,'');
+      if(weak(h)){
+        o.innerHTML = '<div class="res"><p class="hint" style="margin:0">⏳ Making your headline longer and stronger…</p></div>';
+        try{
+          const h2 = clean(await askAI(`Write ONE LinkedIn headline for this person. It MUST be between 170 and 215 characters long (count them) and must be different from the current headline. Format: role | 4–6 skills, tools or protocols | field or industry | one specific thing they have done, taken from the facts below. Separate parts with " | ". Use only facts below; never invent numbers, employers or tools. Output only the headline on one line, nothing else.
+Current headline (too short, ${hl.length} characters): ${hl}
+Facts: ${ab.slice(0,1500)}
+Experience: ${ex.slice(0,1500)}
+Skills: ${$('sk').value.trim()}`));
+          if(h2 && h2.length > h.length) h = h2;
+        }catch(_){}
+      }
+      parts.HEADLINE = [h];
+    }
     if(parts['SKILLS TO ADD']){
       const have = ($('sk').value + ',' + $('ce').value).toLowerCase().split(/[,;|•]/).map(x => x.trim()).filter(Boolean);
       const JUNK = /\b(gate|preparation|b\.?\s?tech|btech|b\.?\s?e\.?|bachelor|master|degree|diploma|12th|10th|class 1[02]|engineer|intern|trainee|manager|india|delhi|noida)\b|^(electrical|electronics|mechanical|civil|computer)\s+and\s+\w+$/i;
