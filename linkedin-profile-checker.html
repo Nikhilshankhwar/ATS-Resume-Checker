@@ -189,17 +189,21 @@ $('ai').onclick = async () => {
   const btn = $('ai'); btn.disabled = true; btn.textContent = 'Rewriting… ⏳';
   o.innerHTML = '<div class="res"><p class="hint" style="margin:0">⏳ Rewriting your profile with AI… this can take up to a minute. Your result will appear here.</p></div>';
   o.scrollIntoView({behavior:'smooth', block:'center'});
+  const Cs = score(), ok = name => { const c = Cs.find(x => x[0] === name); return !!c && c[1] >= c[2] * 0.8; };
+  const jobsIn = ex ? ex.split(/\n\s*\n/).map(j => j.trim()).filter(Boolean) : [];
+  const weakJobs = jobsIn.filter(j => { const d = j.split('\n').slice(1).join(' '); return d.length < 80 || !/\d/.test(d.replace(/\b(19|20)\d{2}\b/g,'')); });
+  const NEED = { HEADLINE: !ok('Headline'), ABOUT: !ok('About section'), EXPERIENCE: weakJobs.length > 0, 'SKILLS TO ADD': true };
+  const SPEC = {
+    HEADLINE: 'ONE headline on a single line, at most 200 characters (LinkedIn allows 220): role | 2–4 searchable skills | field or proof point. Do not give options.',
+    ABOUT: 'First person, 900 to 1,600 characters, 3 or 4 short paragraphs. Open with what I actually do and for whom, not with "I am a ... based in ...". Do not mention my city. Then 2–3 specific things I have done that are written in the profile, my main skills and tools, and one plain sentence on the kind of role I want next.',
+    EXPERIENCE: 'Rewrite ONLY these roles (the others are already good): ' + weakJobs.map(j => '"' + j.split('\n')[0].trim() + '"').join('; ') + '. For each: a line "Title, Company" then 2 to 5 lines starting with "• ". Use only duties and facts written for that role. If a role has little detail, write fewer, shorter lines; never add duties, projects, training, numbers or achievements that are not written.',
+    'SKILLS TO ADD': 'One comma-separated line of 10 to 20 NEW skills that are not already in my Skills list, that fit this profile and the target role, using the exact names used in job posts. Only skills, tools, protocols and methods: never job titles, company names, places, exams, degrees or course names, and no duplicates.'
+  };
+  const want = Object.keys(SPEC).filter(k => NEED[k]);
   const p = `Improve this LinkedIn profile for recruiter search${$('tg').value.trim() ? ' for the target role "' + $('tg').value.trim() + '"' : ''}.
-Hard rules: use ONLY facts in the profile. Never invent employers, dates, tools, certifications, degrees or numbers. Never use placeholders or square brackets. Plain text, no markdown, no asterisks. Copy degree names, job titles, company names and tools exactly as written in the profile; never rename or expand them (for example do not turn "Electrical Engineering" into "Electrical and Electronics"). Plain, confident Indian business English. Never use these words or phrases: passionate, results-driven, leverage, synergy, dynamic, cutting-edge, cyber-resilience, digital transformation, drive innovation, seeking opportunities, based in, currently employed at, tenure, hands-on exposure.
-Output exactly these four sections, each heading in capitals on its own line:
-HEADLINE
-ONE headline on a single line, at most 200 characters (LinkedIn allows 220): role | 2–4 searchable skills | field or proof point. Do not give options.
-ABOUT
-First person, 900 to 1,600 characters, 3 or 4 short paragraphs. Open with what I actually do and for whom (for example "I configure and commission SCADA systems for metro and railway projects"), not with "I am a ... based in ...". Do not mention my city: LinkedIn already shows it. Then 2–3 specific things I have done from the profile, my main skills and tools, and one plain sentence on the kind of role I want next.
-EXPERIENCE
-For each role: a line "Title, Company" then 3 to 5 lines starting with "• ", each a result-focused point using only facts given.
-SKILLS TO ADD
-One comma-separated line of 15 to 25 skills that fit this profile and the target role, using the exact names used in job posts. Only skills, tools, protocols and methods: never job titles, company names, places, degrees or course names, and no duplicates.
+Hard rules: use ONLY facts in the profile. Never invent employers, dates, duties, projects, tools, certifications, degrees, numbers or achievements. Never use placeholders or square brackets. Plain text, no markdown, no asterisks. Copy degree names, job titles, company names and tools exactly as written in the profile; never rename or expand them (for example do not turn "Electrical Engineering" into "Electrical and Electronics"). Plain, confident Indian business English. Never use these words or phrases: passionate, results-driven, leverage, synergy, dynamic, cutting-edge, cyber-resilience, digital transformation, drive innovation, seeking opportunities, based in, currently employed at, tenure, hands-on exposure.
+Output exactly these sections and nothing else, each heading in capitals on its own line followed by its content:
+${want.map(k => k + '\n' + SPEC[k]).join('\n')}
 
 PROFILE:
 Headline: ${hl}
@@ -215,7 +219,15 @@ Certifications: ${$('ce').value.trim()}`;
     const parts = {}; let cur = null;
     t.split('\n').forEach(l => { const lu = l.trim().replace(/:$/,'').toUpperCase(); const h = SECS.find(s => lu === s[0] || (s[0]==='HEADLINE' && lu==='HEADLINE OPTIONS')); if(h){ cur = h[0]; parts[cur] = []; } else if(cur) parts[cur].push(l); });
     if(!Object.keys(parts).length) parts.ABOUT = t.split('\n');
-    o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + SECS.filter(s => parts[s[0]]).map(([k,label],i) => { const v = parts[k].join('\n').trim();
+    if(parts['SKILLS TO ADD']){
+      const have = ($('sk').value + ',' + $('ce').value).toLowerCase().split(/[,;|•]/).map(x => x.trim()).filter(Boolean);
+      const JUNK = /\b(gate|preparation|b\.?\s?tech|btech|b\.?\s?e\.?|bachelor|master|degree|diploma|12th|10th|class 1[02]|engineer|intern|trainee|manager|india|delhi|noida)\b|^(electrical|electronics|mechanical|civil|computer)\s+and\s+\w+$/i;
+      const seen = new Set();
+      const list = parts['SKILLS TO ADD'].join(' ').split(/[,;]/).map(x => x.trim().replace(/\.$/, '')).filter(x => x && x.length < 50 && !JUNK.test(x) && !have.includes(x.toLowerCase()) && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+      parts['SKILLS TO ADD'] = [list.join(', ')];
+    }
+    const skipped = SECS.filter(([k]) => !NEED[k]).map(([,label]) => label);
+    o.innerHTML = '<div class="res"><h3>Your improved profile</h3><p class="hint small">Copy each part into LinkedIn. Check every fact first: AI can make mistakes.</p>' + (skipped.length ? `<p class="where" style="margin:0 0 10px">✅ <b>Already good, no change needed:</b> ${skipped.join(', ')}${NEED.EXPERIENCE && weakJobs.length < jobsIn.length ? ` · Only ${weakJobs.length} of ${jobsIn.length} jobs needed work, so only those are rewritten below.` : ''}</p>` : (NEED.EXPERIENCE && weakJobs.length < jobsIn.length ? `<p class="where" style="margin:0 0 10px">✅ Only ${weakJobs.length} of ${jobsIn.length} jobs needed work, so only those are rewritten below.</p>` : '')) + SECS.filter(s => parts[s[0]] && NEED[s[0]] && parts[s[0]].join('').trim()).map(([k,label],i) => { const v = parts[k].join('\n').trim();
       if(k==='EXPERIENCE'){
         const jobs = []; let cur = null;
         v.split('\n').forEach(l => { const t = l.trim(); if(!t) return; if(/^[•\-*]/.test(t)){ if(!cur){ cur = {title:'', lines:[]}; jobs.push(cur); } cur.lines.push('• ' + t.replace(/^[•\-*]\s*/, '')); } else { cur = {title:t, lines:[]}; jobs.push(cur); } });
