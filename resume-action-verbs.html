@@ -33,10 +33,10 @@ h2{font-size:20px;margin:30px 0 8px}li{margin:4px 0}
 .hubgrid{position:absolute;left:-20%;right:-20%;bottom:-55%;height:120%;background-image:linear-gradient(rgba(61,189,174,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(61,189,174,.35) 1px,transparent 1px);background-size:46px 46px;transform:perspective(520px) rotateX(calc(62deg - var(--hp,0) * 22deg));transform-origin:center top;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 35%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 35%,#000 70%,transparent 100%);z-index:-1}
 .hubglow{position:absolute;width:420px;height:420px;right:-90px;top:-150px;border-radius:50%;background:radial-gradient(circle,rgba(61,189,174,.55),transparent 65%);filter:blur(10px);z-index:-1}
 @keyframes hubmove{to{background-position:0 46px}}
-.cards.hub{gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-body:has(.hubhero) .nav .wrap{max-width:1280px}
-main .wrap:has(.hubhero){max-width:1280px;background:transparent;border:0;box-shadow:none;padding:24px 22px 40px}
-@media (max-width:640px){main .wrap:has(.hubhero){padding:12px 4px 30px;margin:6px auto}}
+.cards.hub{gap:20px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+body:has(.hubhero) .nav .wrap{max-width:none;padding:0 clamp(16px,4vw,56px)}
+main .wrap:has(.hubhero){max-width:none;width:auto;background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:clamp(14px,2.5vw,32px) clamp(16px,4vw,56px) 48px}
+@media (max-width:640px){main .wrap:has(.hubhero){padding:12px 12px 30px;margin:0}}
 .cards.hub a{position:relative;padding:18px 18px 18px;border-radius:18px;background:linear-gradient(180deg,#fff,#F7FBFA);border:1px solid var(--line);box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(15,60,55,.05),0 10px 24px -12px rgba(15,60,55,.22);transition:transform .25s ease,box-shadow .25s ease,border-color .25s}
 .cards.hub a:hover{transform:translateY(-6px) rotateX(4deg);border-color:var(--accent);box-shadow:0 1px 0 #fff inset,0 18px 34px -14px rgba(15,110,102,.45)}
 .cards.hub a b{display:block;margin-top:12px}
