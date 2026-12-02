@@ -622,6 +622,28 @@ code{font-family:var(--mono);background:var(--card2);border:1px solid var(--line
   .hero h1.h1-kw .live{display:inline-block;margin-right:6px;vertical-align:1px;}
   .notice{font-size:13px;}
 }
+
+/* ===== 3D depth layer (CSS only, light) ===== */
+.hero::before{content:"";position:absolute;left:-30%;right:-30%;top:52%;height:75%;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(15,110,102,.20) 1px,transparent 1px),linear-gradient(90deg,rgba(15,110,102,.20) 1px,transparent 1px);background-size:56px 56px;transform:perspective(560px) rotateX(66deg);transform-origin:50% 0;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 55%,transparent 90%);mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 55%,transparent 90%);animation:floorMove 16s linear infinite}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(520px 360px at 12% 18%,rgba(61,189,174,.28),transparent 70%),radial-gradient(460px 360px at 90% 30%,rgba(15,110,102,.18),transparent 70%)}
+@keyframes floorMove{to{background-position:0 56px}}
+.hero-in{position:relative;z-index:1;perspective:1400px}
+.hero .h1-look em{background:linear-gradient(100deg,#0F6E66 10%,#2BA596 60%,#3DBDAE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.upcard{transform:rotateX(var(--rx,6deg)) rotateY(var(--ry,0deg));transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(16,40,36,.05),0 30px 60px -26px rgba(16,60,55,.45),0 60px 90px -60px rgba(15,110,102,.45)}
+.upcard:hover{--rx:0deg;box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(16,40,36,.05),0 40px 70px -26px rgba(16,60,55,.5),0 70px 100px -60px rgba(15,110,102,.5)}
+.drop .ic{background:linear-gradient(145deg,#3DBDAE,#0F6E66);box-shadow:0 10px 20px -8px rgba(15,110,102,.65),0 -3px 0 rgba(0,0,0,.12) inset,0 3px 0 rgba(255,255,255,.28) inset}
+.fbadge{animation:fbFloat 5.5s ease-in-out infinite alternate;box-shadow:0 1px 0 #fff inset,0 22px 40px -18px rgba(16,60,55,.45)}
+.fbadge.f2{animation-delay:-2s}.fbadge.f3{animation-delay:-3.6s}
+@keyframes fbFloat{from{translate:0 0}to{translate:0 -12px}}
+@media (max-width:760px){.upcard{--rx:0deg}.hero::before{top:62%;opacity:.7}}
+@media (prefers-reduced-motion:reduce){.hero::before,.fbadge{animation:none}.upcard{transition:none;--rx:0deg}}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .hero::before{background-image:linear-gradient(rgba(61,189,174,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(61,189,174,.18) 1px,transparent 1px)} :root:not([data-theme="light"]) .upcard{box-shadow:0 30px 60px -26px rgba(0,0,0,.6)} :root:not([data-theme="light"]) .hero .h1-look em{background:linear-gradient(100deg,#3DBDAE,#7FE0D3);-webkit-background-clip:text;background-clip:text} }
+:root[data-theme="dark"] .hero::before{background-image:linear-gradient(rgba(61,189,174,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(61,189,174,.18) 1px,transparent 1px)}
+:root[data-theme="dark"] .hero .h1-look em{background:linear-gradient(100deg,#3DBDAE,#7FE0D3);-webkit-background-clip:text;background-clip:text}
+
+
+.hero::before{transform:perspective(560px) rotateX(calc(66deg - var(--hp,0) * 24deg)) translateY(calc(var(--hp,0) * -40px))}
+.hero-in > *:not(.upcard){transition:transform .1s linear}
 </style>
 <meta name="google-adsense-account" content="ca-pub-7195851396777901">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -3151,6 +3173,32 @@ if(STANDALONE){
   const ib = $('installBtn');
   if(ib) ib.addEventListener('click', async ()=>{ if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt = null; ib.hidden = true; });
 }
+
+/* gentle 3D tilt on the upload card (mouse only, respects reduced motion) */
+(function(){ const c = document.querySelector('.upcard'); if(!c || !window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let raf = 0; c.addEventListener('mousemove', e => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0; const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg'); }); });
+  c.addEventListener('mouseleave', () => { c.style.removeProperty('--ry'); c.style.removeProperty('--rx'); });
+})();
+
+/* scroll 3D stacking: content that scrolls away sinks back into depth, and comes forward again when you scroll back */
+(function(){try{
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ var els=[].slice.call(document.querySelectorAll('.hero-in > .newpill, .hero-in > .h1-kw, .hero-in > .h1-look, .hero-in > .lead, .hero-in > .upcard, .hero-in > .hero-fine, .tstrip .wrap, section.sec > .wrap, section.cta .wrap')); if(!els.length)return;
+ var vh=innerHeight; addEventListener('resize',function(){vh=innerHeight;upd();});
+ function upd(){ for(var i=0;i<els.length;i++){ var e=els[i], r=e.getBoundingClientRect(), p=0, q=0;
+   var os=vh*0.38; if(r.bottom<os) p=Math.min(1,(os-r.bottom)/os);
+   var is=vh*0.62; if(r.top>is) q=Math.min(1,(r.top-is)/(vh-is));
+   if(p>0){ e.style.transformOrigin='50% 100%'; e.style.transform='perspective(1200px) translateZ('+(-300*p).toFixed(1)+'px) rotateX('+(24*p).toFixed(2)+'deg)'; e.style.opacity=(1-0.8*p).toFixed(3); e.style.filter='blur('+(2*p).toFixed(2)+'px)'; e.__3d=1; }
+   else if(q>0){ e.style.transformOrigin='50% 0'; e.style.transform='perspective(1200px) translateY('+(70*q).toFixed(1)+'px) rotateX('+(16*q).toFixed(2)+'deg) scale('+(1-0.05*q).toFixed(3)+')'; e.style.opacity=(1-0.65*q).toFixed(3); e.style.filter=''; e.__3d=1; }
+   else if(e.__3d){ e.style.transform=''; e.style.opacity=''; e.style.filter=''; e.style.transformOrigin=''; e.__3d=0; } } }
+ var tk=0; addEventListener('scroll',function(){ if(tk)return; tk=requestAnimationFrame(function(){tk=0;upd();}); },{passive:true});
+ upd();
+ var hh=document.querySelector('.hubhero'); if(hh){var tk2=0;addEventListener('scroll',function(){if(tk2)return;tk2=requestAnimationFrame(function(){tk2=0;hh.style.setProperty('--hp',Math.min(1,scrollY/400).toFixed(3));});},{passive:true});}
+}catch(err){}})();
+(function(){ var hero=document.querySelector('.hero'), c=document.querySelector('.upcard'); if(!hero||!c||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var over=false, tk=0; c.addEventListener('mouseenter',function(){over=true;}); c.addEventListener('mouseleave',function(){over=false;});
+  addEventListener('scroll',function(){ if(tk) return; tk=requestAnimationFrame(function(){ tk=0; var p=Math.min(1,scrollY/420); hero.style.setProperty('--hp',p.toFixed(3)); if(!over && innerWidth>760) c.style.setProperty('--rx',(6-p*14).toFixed(2)+'deg'); }); },{passive:true});
+})();
 
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "441234361fd74e6c90bfe76dff67f2ab"}'></script><!-- End Cloudflare Web Analytics -->
