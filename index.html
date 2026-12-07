@@ -624,6 +624,9 @@ code{font-family:var(--mono);background:var(--card2);border:1px solid var(--line
 }
 
 /* ===== 3D depth layer (CSS only, light) ===== */
+.hero{overflow:hidden}
+html,body{overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
 .hero::before{content:"";position:absolute;left:-30%;right:-30%;top:52%;height:75%;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(15,110,102,.20) 1px,transparent 1px),linear-gradient(90deg,rgba(15,110,102,.20) 1px,transparent 1px);background-size:56px 56px;transform:perspective(560px) rotateX(66deg);transform-origin:50% 0;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 55%,transparent 90%);mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 55%,transparent 90%)}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(520px 360px at 12% 18%,rgba(61,189,174,.28),transparent 70%),radial-gradient(460px 360px at 90% 30%,rgba(15,110,102,.18),transparent 70%)}
 @keyframes floorMove{to{background-position:0 56px}}
