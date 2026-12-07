@@ -24,6 +24,7 @@ h2{font-size:20px;margin:30px 0 8px}li{margin:4px 0}
 .quote{background:var(--card2);border-left:4px solid var(--accent);padding:12px 16px;border-radius:10px}
 .tb{border-collapse:collapse;width:100%;margin:8px 0}.tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left}.tb th{background:var(--card2)}
 .ex s{color:#9a3b32}ol.big li{margin:10px 0}.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}.crumb a{color:var(--muted)}
+.authorbox{display:flex;gap:16px;align-items:flex-start;margin:30px 0 8px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card2,#EEF4F2)}.authorbox .av{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(145deg,#3DBDAE,#0F6E66)}.authorbox p{margin:6px 0 0;font-size:15px}.byline a{font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:20px}.cards a{display:block;border:1px solid var(--line);border-radius:14px;padding:15px 17px;text-decoration:none;color:var(--ink);background:var(--card);transition:border-color .15s,box-shadow .15s,transform .15s}.cards a:hover{border-color:var(--accent);box-shadow:0 12px 28px -18px rgba(15,110,102,.40);transform:translateY(-1px)}.cards b{display:block;margin-bottom:4px}.cards span{color:var(--muted);font-size:14px}
 
 .hubhero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px) clamp(34px,5vw,60px);margin:4px 0 26px;background:linear-gradient(135deg,#0B2624 0%,#0F3B37 55%,#12524C 100%);color:#EEF6F4;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -30px rgba(9,40,37,.55);isolation:isolate}
@@ -87,7 +88,38 @@ main input:focus,main textarea:focus,main select:focus{outline:2px solid rgba(15
 </div>
 <div class="row"><button class="btn primary" type="button" id="go">Make my message</button><button class="btn" type="button" id="ai">✨ Personalise with AI</button></div>
 <div id="out"></div>
-<p class="hint small">Everything you type stays in your browser. Text is sent to our AI server only when you press an AI button, and it is not stored.</p><section class="faq"><h2>Questions</h2><h3>How do I ask a stranger for a referral on LinkedIn?</h3><p>Send a short connection note: who you are, the exact role and job ID, one line on why you fit, and a polite ask. After they accept, send your resume and the job link so they can refer you in two minutes.</p><h3>Should I send my resume in the first message?</h3><p>On LinkedIn, wait until they reply or accept. On WhatsApp or email to someone you know, attach it straight away along with the job ID.</p><h3>What if they do not reply?</h3><p>Send one polite follow-up after 4 or 5 days, then move on. Ask 3 to 5 people at the company instead of waiting on one.</p></section><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
+<p class="hint small">Everything you type stays in your browser. Text is sent to our AI server only when you press an AI button, and it is not stored.</p>
+<h2>Why referrals work</h2>
+<p>Many companies give referred candidates a quicker look, because an employee has vouched for them. A short, polite referral request to the right person can get your resume seen when online applications do not.</p>
+
+<h2>Who to ask</h2>
+<ul>
+<li><b>People you know first:</b> college seniors, ex-colleagues, friends of friends.</li>
+<li><b>Alumni</b> of your college working at the company (search LinkedIn by company and school).</li>
+<li><b>People in the same team or role</b> as the job, not the CEO or a random recruiter.</li>
+</ul>
+
+<h2>What a good referral message includes</h2>
+<ol class="big">
+<li><b>Who you are</b> in one line, and how you found them (same college, same city, mutual connection).</li>
+<li><b>The exact job</b>: title and job ID or link.</li>
+<li><b>Why you fit</b> in one line, with a real skill or result.</li>
+<li><b>An easy ask</b>: “Would you be open to referring me?” and an offer to send your resume.</li>
+</ol>
+
+<h2>Example</h2>
+<p class="quote">Hi Priya, I am a 2025 B.Tech graduate from the same college (ECE). I saw the Associate Software Engineer opening at your company (Job ID 4521). I have built two React and Node.js projects and completed a 6-month internship in backend development. Would you be open to referring me? I can share my resume and a short note for the referral form. Thank you for your time.</p>
+
+<h2>Do's and don'ts</h2>
+<ul>
+<li><b>Do</b> keep it under 80–100 words. Long messages get skipped.</li>
+<li><b>Do</b> send your resume only after they reply, unless they ask for it.</li>
+<li><b>Do</b> thank them, even if they say no.</li>
+<li><b>Don't</b> send “Hi” and wait. Put the full request in the first message.</li>
+<li><b>Don't</b> send the same message to 50 people at the same company.</li>
+<li><b>Don't</b> follow up more than once, after 4–5 days.</li>
+</ul>
+<p class="upd byline">Built by <a href="about.html">Nikhil Shankhwar</a>, Electrical and SCADA engineer · Updated 7 December 2026</p><section class="faq"><h2>Questions</h2><h3>How do I ask a stranger for a referral on LinkedIn?</h3><p>Send a short connection note: who you are, the exact role and job ID, one line on why you fit, and a polite ask. After they accept, send your resume and the job link so they can refer you in two minutes.</p><h3>Should I send my resume in the first message?</h3><p>On LinkedIn, wait until they reply or accept. On WhatsApp or email to someone you know, attach it straight away along with the job ID.</p><h3>What if they do not reply?</h3><p>Send one polite follow-up after 4 or 5 days, then move on. Ask 3 to 5 people at the company instead of waiting on one.</p></section><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
 const AI_URL = 'https://resume-sat-ai.nickshankhwar123.workers.dev';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

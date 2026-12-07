@@ -24,6 +24,7 @@ h2{font-size:20px;margin:30px 0 8px}li{margin:4px 0}
 .quote{background:var(--card2);border-left:4px solid var(--accent);padding:12px 16px;border-radius:10px}
 .tb{border-collapse:collapse;width:100%;margin:8px 0}.tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left}.tb th{background:var(--card2)}
 .ex s{color:#9a3b32}ol.big li{margin:10px 0}.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}.crumb a{color:var(--muted)}
+.authorbox{display:flex;gap:16px;align-items:flex-start;margin:30px 0 8px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card2,#EEF4F2)}.authorbox .av{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(145deg,#3DBDAE,#0F6E66)}.authorbox p{margin:6px 0 0;font-size:15px}.byline a{font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:20px}.cards a{display:block;border:1px solid var(--line);border-radius:14px;padding:15px 17px;text-decoration:none;color:var(--ink);background:var(--card);transition:border-color .15s,box-shadow .15s,transform .15s}.cards a:hover{border-color:var(--accent);box-shadow:0 12px 28px -18px rgba(15,110,102,.40);transform:translateY(-1px)}.cards b{display:block;margin-bottom:4px}.cards span{color:var(--muted);font-size:14px}
 
 .hubhero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px) clamp(34px,5vw,60px);margin:4px 0 26px;background:linear-gradient(135deg,#0B2624 0%,#0F3B37 55%,#12524C 100%);color:#EEF6F4;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -30px rgba(9,40,37,.55);isolation:isolate}
@@ -80,7 +81,37 @@ main input:focus,main textarea:focus,main select:focus{outline:2px solid rgba(15
 <label class="chk"><input type="checkbox" id="day1" checked> Count the resignation date as day 1 of the notice</label>
 <div class="row"><button class="btn primary" type="button" id="go">Find last working day</button></div>
 <div id="out"></div>
-<section class="faq"><h2>Questions</h2><h3>How is the last working day calculated?</h3><p>Most companies count the notice from the day you resign. With a 90-day notice and the resignation date counted as day 1, the last working day is 89 days after the resignation date. Some companies count from the next day. Check the notice clause in your offer letter or HR policy.</p><h3>Can I use my leave to shorten the notice period?</h3><p>Many companies allow earned leave to be adjusted against the notice period, but it is the company’s choice. Ask HR in writing. Enter those days above to see the earlier date.</p><h3>What is a notice period buyout?</h3><p>You pay the company, or your new employer pays it, for the days you do not serve. It is usually worked out on basic salary (some companies use gross) for the days bought out. Your full and final settlement will show the exact amount.</p><h3>Do weekends and holidays count in the notice period?</h3><p>Yes. The notice period counts calendar days, not working days, unless your contract says otherwise.</p></section><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
+
+<h2>What a notice period is</h2>
+<p>A notice period is the time you must keep working after you resign, as written in your offer letter or employment contract. In India it is commonly 30, 60 or 90 days. Your last working day is usually counted from the date your resignation is accepted or submitted, depending on your company's policy.</p>
+
+<h2>How to find your exact notice period</h2>
+<ul>
+<li>Check your <b>appointment letter or contract</b> (look for “notice period” or “termination”).</li>
+<li>Check the <b>HR policy</b> on your company portal. It may differ during probation.</li>
+<li>Ask HR by email, so you have it in writing.</li>
+</ul>
+
+<h2>Ways to leave earlier</h2>
+<ul>
+<li><b>Leave adjustment:</b> some companies let you use earned leave to reduce the notice period. Others do not, or only pay it in your final settlement.</li>
+<li><b>Notice buyout:</b> you (or your new employer) pay the salary for the remaining notice days. Check if your new company will reimburse it.</li>
+<li><b>Early release:</b> ask your manager. If your work is handed over, many managers agree to an earlier date.</li>
+</ul>
+
+<h2>Plan your notice period well</h2>
+<ol class="big">
+<li><b>Get the offer letter first.</b> Do not resign on a verbal offer.</li>
+<li><b>Resign in writing</b> by email, and keep a copy. Use the <a href="resignation-letter-generator.html">resignation letter generator</a>.</li>
+<li><b>Make a handover document:</b> your tasks, files, contacts and pending work.</li>
+<li><b>Confirm the last working day</b> with HR in writing.</li>
+<li><b>Collect your documents:</b> relieving letter, experience letter, final payslip and Form 16.</li>
+</ol>
+
+<h2>Tell the new employer clearly</h2>
+<p>When a recruiter asks your notice period, give the real number and say if you can negotiate: <i>“My notice period is 60 days; I can try for an early release of 30–45 days.”</i> Do not promise a date you cannot keep.</p>
+<p>This calculator gives an estimate. Your company's policy and contract decide the final date.</p>
+<p class="upd byline">Built by <a href="about.html">Nikhil Shankhwar</a>, Electrical and SCADA engineer · Updated 7 December 2026</p><section class="faq"><h2>Questions</h2><h3>How is the last working day calculated?</h3><p>Most companies count the notice from the day you resign. With a 90-day notice and the resignation date counted as day 1, the last working day is 89 days after the resignation date. Some companies count from the next day. Check the notice clause in your offer letter or HR policy.</p><h3>Can I use my leave to shorten the notice period?</h3><p>Many companies allow earned leave to be adjusted against the notice period, but it is the company’s choice. Ask HR in writing. Enter those days above to see the earlier date.</p><h3>What is a notice period buyout?</h3><p>You pay the company, or your new employer pays it, for the days you do not serve. It is usually worked out on basic salary (some companies use gross) for the days bought out. Your full and final settlement will show the exact amount.</p><h3>Do weekends and holidays count in the notice period?</h3><p>Yes. The notice period counts calendar days, not working days, unless your contract says otherwise.</p></section><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
 const AI_URL = 'https://resume-sat-ai.nickshankhwar123.workers.dev';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

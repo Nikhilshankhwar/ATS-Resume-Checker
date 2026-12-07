@@ -24,6 +24,7 @@ h2{font-size:20px;margin:30px 0 8px}li{margin:4px 0}
 .quote{background:var(--card2);border-left:4px solid var(--accent);padding:12px 16px;border-radius:10px}
 .tb{border-collapse:collapse;width:100%;margin:8px 0}.tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left}.tb th{background:var(--card2)}
 .ex s{color:#9a3b32}ol.big li{margin:10px 0}.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}.crumb a{color:var(--muted)}
+.authorbox{display:flex;gap:16px;align-items:flex-start;margin:30px 0 8px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card2,#EEF4F2)}.authorbox .av{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(145deg,#3DBDAE,#0F6E66)}.authorbox p{margin:6px 0 0;font-size:15px}.byline a{font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:20px}.cards a{display:block;border:1px solid var(--line);border-radius:14px;padding:15px 17px;text-decoration:none;color:var(--ink);background:var(--card);transition:border-color .15s,box-shadow .15s,transform .15s}.cards a:hover{border-color:var(--accent);box-shadow:0 12px 28px -18px rgba(15,110,102,.40);transform:translateY(-1px)}.cards b{display:block;margin-bottom:4px}.cards span{color:var(--muted);font-size:14px}
 
 .hubhero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px) clamp(34px,5vw,60px);margin:4px 0 26px;background:linear-gradient(135deg,#0B2624 0%,#0F3B37 55%,#12524C 100%);color:#EEF6F4;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -30px rgba(9,40,37,.55);isolation:isolate}
@@ -85,7 +86,31 @@ main input:focus,main textarea:focus,main select:focus{outline:2px solid rgba(15
 <div class="row"><button class="btn primary" type="button" id="go">Calculate</button></div>
 <div id="out"></div>
 <p class="hint small">An estimate for salaried employees under 60 on the new tax regime, with income under ₹50 lakh (no surcharge). Your payslip can differ because of allowances, bonuses, insurance and your company's salary structure.</p>
-<section class="faq"><h2>Questions</h2><h3>How is in-hand salary worked out from CTC?</h3><p>CTC includes things you do not get in your bank every month: the employer’s share of PF and gratuity. Take those out to get gross salary. From gross salary, your own PF (12% of basic), professional tax and income tax (TDS) are deducted. What is left, divided by 12, is your monthly in-hand salary.</p><h3>What is the tax on salary under the new regime for FY 2026-27?</h3><p>Budget 2026 kept the slabs unchanged: nil up to ₹4 lakh, 5% from ₹4–8 lakh, 10% from ₹8–12 lakh, 15% from ₹12–16 lakh, 20% from ₹16–20 lakh, 25% from ₹20–24 lakh and 30% above ₹24 lakh, plus 4% cess. Salaried people get a ₹75,000 standard deduction, and the rebate makes taxable income up to ₹12 lakh tax-free, so a salary up to about ₹12.75 lakh pays no tax.</p><h3>What is a good salary hike when switching jobs?</h3><p>In India a job switch usually brings a 20–40% hike, and more for skills in short supply. An internal yearly appraisal is usually 5–12%. Compare the in-hand amount, not only the CTC, because variable pay and benefits can make two equal CTCs very different.</p><h3>Why is my in-hand lower than CTC divided by 12?</h3><p>Because CTC counts employer PF, gratuity and often variable pay or insurance. Those are part of your cost to the company but are not paid to you every month.</p></section><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
+
+<h2>CTC, gross and in-hand: what is the difference?</h2>
+<ul>
+<li><b>CTC (cost to company):</b> everything the company spends on you in a year: fixed salary, variable pay or bonus, employer PF, gratuity and sometimes insurance.</li>
+<li><b>Gross salary:</b> CTC minus the employer-side costs (employer PF, gratuity). This is what you earn before deductions.</li>
+<li><b>In-hand (take-home):</b> gross minus your deductions: employee PF, professional tax (in some states) and income tax (TDS).</li>
+</ul>
+<p>That is why a ₹10 lakh CTC does not mean ₹83,333 a month in your bank account.</p>
+
+<h2>How to compare two job offers</h2>
+<ol class="big">
+<li><b>Compare fixed pay, not only CTC.</b> A higher CTC with a large variable part may pay less every month.</li>
+<li><b>Check the in-hand amount</b> with this calculator for both offers.</li>
+<li><b>Look at benefits:</b> health insurance for family, meal cards, travel, work from home.</li>
+<li><b>Ask about the variable pay history:</b> how much of the bonus was actually paid last year?</li>
+<li><b>Count the joining bonus once,</b> not as part of yearly salary. Check if it must be returned if you leave early.</li>
+</ol>
+
+<h2>What hike to ask for when switching jobs</h2>
+<p>Job switches in India often come with a 20–40% hike on fixed pay, and more for skills in high demand. Base your ask on the market rate for the role, not only on your current salary: check job posts, salary sites and people in similar roles. If your current pay is below market, explain that and ask for the market range.</p>
+<p>For what to say in the interview, read <a href="expected-salary-kya-bole.html">expected salary kya bole</a> (Hinglish).</p>
+
+<h2>About this calculator</h2>
+<p>The calculator uses common assumptions (employee PF at 12% of basic, the new tax regime and standard deduction). Your actual salary depends on your company's salary structure, your state's professional tax and your tax choices, so treat the result as a close estimate and check your offer letter's salary breakup. This is not tax advice.</p>
+<p class="upd byline">Built by <a href="about.html">Nikhil Shankhwar</a>, Electrical and SCADA engineer · Updated 7 December 2026</p><section class="faq"><h2>Questions</h2><h3>How is in-hand salary worked out from CTC?</h3><p>CTC includes things you do not get in your bank every month: the employer’s share of PF and gratuity. Take those out to get gross salary. From gross salary, your own PF (12% of basic), professional tax and income tax (TDS) are deducted. What is left, divided by 12, is your monthly in-hand salary.</p><h3>What is the tax on salary under the new regime for FY 2026-27?</h3><p>Budget 2026 kept the slabs unchanged: nil up to ₹4 lakh, 5% from ₹4–8 lakh, 10% from ₹8–12 lakh, 15% from ₹12–16 lakh, 20% from ₹16–20 lakh, 25% from ₹20–24 lakh and 30% above ₹24 lakh, plus 4% cess. Salaried people get a ₹75,000 standard deduction, and the rebate makes taxable income up to ₹12 lakh tax-free, so a salary up to about ₹12.75 lakh pays no tax.</p><h3>What is a good salary hike when switching jobs?</h3><p>In India a job switch usually brings a 20–40% hike, and more for skills in short supply. An internal yearly appraisal is usually 5–12%. Compare the in-hand amount, not only the CTC, because variable pay and benefits can make two equal CTCs very different.</p><h3>Why is my in-hand lower than CTC divided by 12?</h3><p>Because CTC counts employer PF, gratuity and often variable pay or insurance. Those are part of your cost to the company but are not paid to you every month.</p></section><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
 const AI_URL = 'https://resume-sat-ai.nickshankhwar123.workers.dev';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

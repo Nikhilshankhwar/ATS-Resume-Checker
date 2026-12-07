@@ -24,6 +24,7 @@ h2{font-size:20px;margin:30px 0 8px}li{margin:4px 0}
 .quote{background:var(--card2);border-left:4px solid var(--accent);padding:12px 16px;border-radius:10px}
 .tb{border-collapse:collapse;width:100%;margin:8px 0}.tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left}.tb th{background:var(--card2)}
 .ex s{color:#9a3b32}ol.big li{margin:10px 0}.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}.crumb a{color:var(--muted)}
+.authorbox{display:flex;gap:16px;align-items:flex-start;margin:30px 0 8px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card2,#EEF4F2)}.authorbox .av{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(145deg,#3DBDAE,#0F6E66)}.authorbox p{margin:6px 0 0;font-size:15px}.byline a{font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:20px}.cards a{display:block;border:1px solid var(--line);border-radius:14px;padding:15px 17px;text-decoration:none;color:var(--ink);background:var(--card);transition:border-color .15s,box-shadow .15s,transform .15s}.cards a:hover{border-color:var(--accent);box-shadow:0 12px 28px -18px rgba(15,110,102,.40);transform:translateY(-1px)}.cards b{display:block;margin-bottom:4px}.cards span{color:var(--muted);font-size:14px}
 
 .hubhero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px) clamp(34px,5vw,60px);margin:4px 0 26px;background:linear-gradient(135deg,#0B2624 0%,#0F3B37 55%,#12524C 100%);color:#EEF6F4;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -30px rgba(9,40,37,.55);isolation:isolate}
@@ -80,7 +81,38 @@ main input:focus,main textarea:focus,main select:focus{outline:2px solid rgba(15
 <label class="lbl" for="jd">Job description or your resume summary <span class="hint small">(optional, gives sharper questions)</span></label><textarea id="jd" rows="5" placeholder="Paste the job post, or your resume summary and recent work"></textarea>
 <div class="row"><button class="btn primary" type="button" id="ai">✨ Get my interview questions</button><button class="btn" type="button" id="go">Common HR questions</button></div>
 <div id="out"></div>
-<p class="hint small">Everything you type stays in your browser. Text is sent to our AI server only when you press an AI button, and it is not stored.</p><section class="faq"><h2>Questions</h2><h3>How do I answer "Tell me about yourself"?</h3><p>In about one minute: your current role and years of experience, two specific things you have done with a number or result, and why this job is the next step. Do not repeat your whole resume.</p><h3>How should I answer behavioural questions?</h3><p>Use the STAR method: the Situation, the Task you had, the Action you took, and the Result, ideally with a number. Prepare 4 or 5 real stories that you can adapt to different questions.</p><h3>How many questions should I prepare?</h3><p>Prepare the 10 to 15 most likely questions properly, and practise saying the answers out loud. Also prepare 2 or 3 questions to ask the interviewer at the end.</p></section><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
+<p class="hint small">Everything you type stays in your browser. Text is sent to our AI server only when you press an AI button, and it is not stored.</p>
+<h2>How to prepare with this tool</h2>
+<ol class="big">
+<li><b>Paste the job description</b> (and your resume, if you want questions about your own experience).</li>
+<li><b>Read every question</b> and write 3–4 bullet points for your answer. Do not write full scripts; you will sound memorised.</li>
+<li><b>Say your answers out loud</b>, or record yourself on your phone. Timing matters: 1–2 minutes per answer.</li>
+<li><b>Prepare 2–3 stories</b> you can reuse: a problem you solved, a time you worked under pressure, a result you are proud of.</li>
+</ol>
+
+<h2>The types of questions you will get</h2>
+<ul>
+<li><b>About you:</b> “Tell me about yourself”, “Why are you leaving your current job?”, “Why should we hire you?”</li>
+<li><b>Technical / role:</b> questions on the tools and skills in the job post.</li>
+<li><b>Behavioural:</b> “Tell me about a time when…”. Answer with STAR: Situation, Task, Action, Result.</li>
+<li><b>HR / final:</b> notice period, expected salary, relocation, joining date.</li>
+</ul>
+
+<h2>STAR answer example</h2>
+<p><b>Question:</b> Tell me about a time you handled a difficult customer.</p>
+<p class="quote"><b>Situation:</b> A distributor was unhappy because three orders arrived late. <b>Task:</b> I had to keep the account and fix the delay. <b>Action:</b> I called him the same day, found that orders were stuck at the warehouse, and set up a weekly dispatch check with logistics. <b>Result:</b> Deliveries were on time for the next 4 months and his monthly order grew by 15%.</p>
+
+<h2>Answers in Hinglish</h2>
+<p>Practise common answers with our Hinglish guides: <a href="tell-me-about-yourself-answer-hindi.html">tell me about yourself</a>, <a href="why-should-we-hire-you-answer-hindi.html">why should we hire you</a>, <a href="strengths-and-weaknesses-answer-hindi.html">strengths and weaknesses</a> and <a href="expected-salary-kya-bole.html">expected salary kya bole</a>.</p>
+
+<h2>Last-day checklist</h2>
+<ul>
+<li>Read the job post again and note 3 skills they want most.</li>
+<li>Have 2 questions ready to ask them (team, first 90 days, success in the role).</li>
+<li>Know your notice period and salary range.</li>
+<li>Keep a copy of your resume open: they will ask about anything on it.</li>
+</ul>
+<p class="upd byline">Built by <a href="about.html">Nikhil Shankhwar</a>, Electrical and SCADA engineer · Updated 7 December 2026</p><section class="faq"><h2>Questions</h2><h3>How do I answer "Tell me about yourself"?</h3><p>In about one minute: your current role and years of experience, two specific things you have done with a number or result, and why this job is the next step. Do not repeat your whole resume.</p><h3>How should I answer behavioural questions?</h3><p>Use the STAR method: the Situation, the Task you had, the Action you took, and the Result, ideally with a number. Prepare 4 or 5 real stories that you can adapt to different questions.</p><h3>How many questions should I prepare?</h3><p>Prepare the 10 to 15 most likely questions properly, and practise saying the answers out loud. Also prepare 2 or 3 questions to ask the interviewer at the end.</p></section><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
 const AI_URL = 'https://resume-sat-ai.nickshankhwar123.workers.dev';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

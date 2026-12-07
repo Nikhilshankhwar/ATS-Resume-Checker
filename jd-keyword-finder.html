@@ -24,6 +24,7 @@ h2{font-size:20px;margin:30px 0 8px}li{margin:4px 0}
 .quote{background:var(--card2);border-left:4px solid var(--accent);padding:12px 16px;border-radius:10px}
 .tb{border-collapse:collapse;width:100%;margin:8px 0}.tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left}.tb th{background:var(--card2)}
 .ex s{color:#9a3b32}ol.big li{margin:10px 0}.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}.crumb a{color:var(--muted)}
+.authorbox{display:flex;gap:16px;align-items:flex-start;margin:30px 0 8px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card2,#EEF4F2)}.authorbox .av{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(145deg,#3DBDAE,#0F6E66)}.authorbox p{margin:6px 0 0;font-size:15px}.byline a{font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:20px}.cards a{display:block;border:1px solid var(--line);border-radius:14px;padding:15px 17px;text-decoration:none;color:var(--ink);background:var(--card);transition:border-color .15s,box-shadow .15s,transform .15s}.cards a:hover{border-color:var(--accent);box-shadow:0 12px 28px -18px rgba(15,110,102,.40);transform:translateY(-1px)}.cards b{display:block;margin-bottom:4px}.cards span{color:var(--muted);font-size:14px}
 
 .hubhero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px) clamp(34px,5vw,60px);margin:4px 0 26px;background:linear-gradient(135deg,#0B2624 0%,#0F3B37 55%,#12524C 100%);color:#EEF6F4;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -30px rgba(9,40,37,.55);isolation:isolate}
@@ -72,7 +73,42 @@ main input:focus,main textarea:focus,main select:focus{outline:2px solid rgba(15
 <div id="out"></div>
 <h2>How to use these keywords</h2>
 <ul><li>Add the skills you really have to your Skills section, in the same spelling as the job post.</li><li>Prove the important ones in a bullet point with a result.</li><li>Use the job title in your headline or summary if it fits you.</li><li>Never add a skill you do not have: interviews will test it.</li></ul>
-<p class="hint small">This tool runs fully in your browser. The job description and your resume are not sent anywhere.</p><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div><script>
+<p class="hint small">This tool runs fully in your browser. The job description and your resume are not sent anywhere.</p><div class="cta"><b>Next: check your full resume.</b> Get an ATS score from 29 checks and download it in 18 templates. Free, no sign-up. <a class="btn" href="./">Check my resume →</a></div>
+<h2>Why job description keywords matter</h2>
+<p>When a recruiter searches the ATS (applicant tracking system) for candidates, they type the skills from their own job description: “Power BI”, “GST”, “AutoCAD”, “stakeholder management”. If your resume uses different words for the same skill, you may not show up. This tool pulls those exact words out of a job post so you can see what the recruiter will search for.</p>
+
+<h2>How to use it in 4 steps</h2>
+<ol class="big">
+<li><b>Copy the full job post</b>, including the “requirements” and “responsibilities” parts.</li>
+<li><b>Paste it here</b> and press the button. You get hard skills (tools, methods, domain terms) and soft skills.</li>
+<li><b>Paste your resume</b> to see which keywords you already have and which are missing.</li>
+<li><b>Add the missing ones you really have</b> to your Skills section and to at least one experience bullet.</li>
+</ol>
+
+<h2>Example</h2>
+<p>A job post for an <b>Accounts Executive</b> says: <i>“Handle GST returns, TDS, bank reconciliation and month-end closing in Tally Prime. Advanced Excel required.”</i></p>
+<p>Keywords found: GST returns, TDS, bank reconciliation, month-end closing, Tally Prime, Advanced Excel.</p>
+<p>If your resume says “did accounts work in Tally”, rewrite it as: <i>“Filed monthly GST returns and TDS for 25 clients in Tally Prime; completed bank reconciliation and month-end closing within 3 working days.”</i> Same work, but now it matches the search.</p>
+
+<h2>Rules for adding keywords honestly</h2>
+<ul>
+<li><b>Only add skills you can talk about</b> in an interview. Listed skills get asked about.</li>
+<li><b>Use the exact spelling</b> from the post (“Power BI”, not “PowerBI dashboards”).</li>
+<li><b>Put keywords in context.</b> A skill in a bullet with a result counts more than a long list.</li>
+<li><b>Do not paste the job description</b> into your resume or hide keywords in white text. Recruiters notice, and it looks dishonest.</li>
+</ul>
+<p>Want a full score of your resume against the job? Use <a href="resume-job-match.html">Resume vs job match</a>. Your text stays in your browser.</p>
+
+<h2>Hard skills vs soft skills in a job post</h2>
+<p><b>Hard skills</b> are tools, methods and domain terms: Excel, SAP, AutoCAD, GST, Python, recruitment, cold calling. Recruiters search with these, so they matter most for the ATS.</p>
+<p><b>Soft skills</b> are qualities like communication, leadership and problem solving. They matter in interviews, but listing them rarely helps in search. Show them through results in your bullets instead: <i>“Led a team of 4 to close 30 hires in a quarter”</i> shows leadership better than the word itself.</p>
+<h2>Where to put keywords in your resume</h2>
+<ul>
+<li><b>Headline or summary:</b> the job title and 3–4 main skills.</li>
+<li><b>Skills section:</b> the full list of tools and skills you really have.</li>
+<li><b>Experience and projects:</b> the most important keywords again, inside bullets with results.</li>
+</ul>
+<script>
 const AI_URL = 'https://resume-sat-ai.nickshankhwar123.workers.dev';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
