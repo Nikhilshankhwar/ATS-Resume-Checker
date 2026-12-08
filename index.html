@@ -647,6 +647,7 @@ html,body{overflow-x:clip}
 
 .hero::before{transform:perspective(560px) rotateX(calc(66deg - var(--hp,0) * 24deg)) translateY(calc(var(--hp,0) * -40px))}
 .hero-in > *:not(.upcard){transition:transform .1s linear}
+.capnote{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(214,140,40,.10);border:1px solid rgba(214,140,40,.45);font-size:14px;line-height:1.5}
 </style>
 <meta name="google-adsense-account" content="ca-pub-7195851396777901">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1158,7 +1159,7 @@ const STOPWORDS = new Set("a about above after again against all also am an and 
 const SKILL_PHRASES = ["scada","rtu","plc","hmi","dcs","ied","iec 60870-5-104","iec 60870-5-103","iec 60870-5-101","iec 61850","iec 62443","iec 104","iec 103","modbus","modbus tcp","modbus rtu","dnp3","opc ua","opc da","profibus","profinet","goose","gps synchronization","time synchronization","ntp","ptp","substation automation","traction power","power distribution","power systems","protection relay","relay testing","switchgear","transformer","single line diagram","sld","io list","i/o list","point-to-point testing","loop checking","fat","sat","factory acceptance test","site acceptance test","commissioning","testing and commissioning","troubleshooting","root cause analysis","preventive maintenance","ems","adms","dms","historian","telemetry","fiber optic","ethernet","tcp/ip","osi model","vlan","routing","switching","firewall","vpn","ids","ips","siem","nmap","wireshark","network security","ot security","ics security","cybersecurity","cyber security","nist","iso 27001","risk assessment","vulnerability assessment","penetration testing","incident response","hardening","patch management","active directory","windows server","linux","sql","sql server","python","java","javascript","typescript","react","node.js","c++","c#",".net","matlab","autocad","autocad electrical","eplan","etap","ms office","excel","power bi","tableau","sap","git","scripting","automation","control systems","pid","instrumentation","electrical design","project management","site supervision","vendor coordination","client coordination","documentation","technical documentation","as-built","quality assurance","quality control","six sigma","lean","hse","safety","metro","railway","railways","oil and gas","renewable","solar","bess","cloud","aws","azure","gcp","docker","kubernetes","rest api","agile","scrum","jira","data analysis","machine learning","supply chain","procurement","budgeting","erp","salesforce","seo","financial modelling","financial modeling","accounting","gst","tally"];
 
 /* skills that go by several names: the first name is shown, any name counts as a match */
-const SKILL_ALIASES = [["artificial intelligence","ai"],["machine learning","ml"],["deep learning","neural networks"],["natural language processing","nlp"],["computer vision"],["large language models","llm","llms"],["generative ai","genai","gen ai"],["tensorflow"],["pytorch"],["keras"],["scikit-learn","sklearn"],["pandas"],["numpy"],["data science"],["data engineering"],["data visualization"],["statistics"],["mlops"],["model deployment","deployed models","deploying models","model serving","deployed ml models"],["hugging face","huggingface"],["langchain"],["retrieval augmented generation","rag"],["prompt engineering"],["opencv"],["spark","pyspark"],["hadoop"],["javascript","js"],["kubernetes","k8s"],["react","react.js","reactjs"],["html"],["css"],["node.js","nodejs"],["django"],["flask"],["fastapi"],["spring boot"],["mongodb"],["postgresql","postgres"],["mysql"],["microservices"],["ci/cd"],["jenkins"],["terraform"],["figma"],["photoshop"],["digital marketing"],["recruitment","talent acquisition"],["payroll"],["taxation"],["auditing"],["excel","ms excel","microsoft excel","advanced excel"],["powerpoint","ms powerpoint"],["ms word","microsoft word"],["ms project","microsoft project"],["staad pro","staad.pro","staad"],["solidworks","solid works"],["autocad","auto cad"],["c++","cpp"],["c#","c sharp"],[".net","dotnet","asp.net"],["google ads","adwords"],["meta ads","facebook ads","instagram ads"],["social media marketing","smm"],["seo","search engine optimization"],["sem","search engine marketing"],["crm","customer relationship management"],["ehr","emr","electronic health records"],["bar bending schedule","bbs"],["boq","bill of quantities"],["gd&t","gdt"],["p&id","piping and instrumentation diagram"],["sap fico","sap fi"],["hrms","hris"],["training and development","l&d"],["vapt","vulnerability assessment and penetration testing"],["ui/ux","ui ux","ux/ui"],["r programming","r language"],["business development","bd"],["key account management","kam"],["accounts payable"],["accounts receivable"],["bank reconciliation","reconciliation"],["ind as","ifrs"],["gaap"],["tds"],["income tax","itr filing"],["financial analysis"],["forecasting"],["variance analysis"],["mis reporting","mis"],["statutory audit"],["internal audit"],["quickbooks"],["zoho books"],["valuation"],["equity research"],["investment banking"],["risk management"],["kyc"],["aml","anti money laundering"],["b2b sales"],["b2c sales"],["lead generation"],["cold calling"],["hubspot"],["zoho crm"],["negotiation"],["account management"],["channel sales"],["content marketing"],["email marketing"],["google analytics"],["copywriting"],["brand management"],["market research"],["campaign management"],["performance marketing"],["sourcing"],["onboarding"],["employee engagement"],["performance management"],["compensation and benefits"],["labour laws","labor laws"],["statutory compliance"],["hr operations"],["patient care"],["bls","basic life support"],["acls"],["phlebotomy"],["pharmacovigilance"],["medical coding"],["icd-10"],["clinical research"],["lesson planning"],["classroom management"],["curriculum development"],["logistics"],["inventory management"],["warehouse management"],["vendor management"],["sap mm"],["sap sd"],["demand planning"],["purchase orders","purchase order"],["import export","exim"],["customer support"],["customer service"],["zendesk"],["freshdesk"],["illustrator","adobe illustrator"],["indesign"],["canva"],["coreldraw"],["after effects"],["premiere pro"],["ui design"],["ux design"],["wireframing"],["prototyping"],["user research"],["adobe xd"],["blender"],["3ds max"],["sketchup"],["contract drafting"],["legal research"],["litigation"],["due diligence"],["data entry"],["food safety"],["front office"],["pmp"],["prince2"],["kanban"],["project planning"],["angular"],["vue","vue.js"],["next.js","nextjs"],["php"],["laravel"],["ruby on rails","rails"],["swift"],["kotlin"],["android"],["ios development"],["flutter"],["react native"],["graphql"],["redis"],["elasticsearch"],["bash","shell scripting"],["powershell"],["github"],["gitlab"],["selenium"],["cypress"],["unit testing"],["test automation","automation testing"],["manual testing"],["api testing"],["postman"],["jmeter"],["sdlc"],["oop","object oriented programming"],["data structures","dsa"],["algorithms"],["system design"],["vba"],["power query"],["looker"],["bigquery"],["snowflake"],["databricks"],["airflow"],["etl"],["data warehousing"],["data modeling","data modelling"],["a/b testing"],["ansible"],["helm"],["prometheus"],["grafana"],["devops"],["sre","site reliability"],["soc","security operations center"],["owasp"],["cissp"],["ceh"],["comptia security+","security+"],["threat hunting"],["malware analysis"],["cloud security"],["iam","identity and access management"],["pcb design"],["embedded systems","embedded c"],["microcontrollers","microcontroller"],["arduino"],["raspberry pi"],["vlsi"],["verilog"],["vhdl"],["fpga"],["power electronics"],["hvac"],["ht/lt panels","lt panels","ht panels"],["dg sets","diesel generator"],["ups"],["energy audit"],["solar pv"],["electrical maintenance"],["cable sizing"],["load calculation"],["earthing"],["lighting design"],["dialux"],["catia"],["creo"],["ansys"],["fea","finite element analysis"],["cfd"],["cnc","cnc programming"],["welding"],["sheet metal"],["injection molding","injection moulding"],["tool design"],["jigs and fixtures"],["piping"],["pipe stress","caesar ii"],["plant maintenance"],["tpm","total productive maintenance"],["5s"],["kaizen"],["iso 9001"],["apqp"],["ppap"],["fmea"],["spc","statistical process control"],["msa"],["production planning"],["mrp"],["etabs"],["revit"],["civil 3d"],["primavera","p6"],["quantity surveying"],["estimation","estimating"],["costing"],["site execution"],["structural design"],["rcc"],["surveying"],["total station"],["billing"],["road construction"],["building construction"],["qa/qc"],["process engineering"],["hysys","aspen hysys"],["aspen plus"],["gmp","good manufacturing practice"],["haccp"]];
+const SKILL_ALIASES = [["iec 60870-5-104","iec 104","iec104","60870-5-104","iec 870-5-104"],["iec 60870-5-103","iec 103","iec103","60870-5-103","iec 870-5-103"],["iec 60870-5-101","iec 101","iec101","60870-5-101","iec 870-5-101"],["iec 61850","61850"],["dnp3","dnp 3.0","dnp3.0"],["i/o list","io list","signal list","i/o lists","io lists"],["artificial intelligence","ai"],["machine learning","ml"],["deep learning","neural networks"],["natural language processing","nlp"],["computer vision"],["large language models","llm","llms"],["generative ai","genai","gen ai"],["tensorflow"],["pytorch"],["keras"],["scikit-learn","sklearn"],["pandas"],["numpy"],["data science"],["data engineering"],["data visualization"],["statistics"],["mlops"],["model deployment","deployed models","deploying models","model serving","deployed ml models"],["hugging face","huggingface"],["langchain"],["retrieval augmented generation","rag"],["prompt engineering"],["opencv"],["spark","pyspark"],["hadoop"],["javascript","js"],["kubernetes","k8s"],["react","react.js","reactjs"],["html"],["css"],["node.js","nodejs"],["django"],["flask"],["fastapi"],["spring boot"],["mongodb"],["postgresql","postgres"],["mysql"],["microservices"],["ci/cd"],["jenkins"],["terraform"],["figma"],["photoshop"],["digital marketing"],["recruitment","talent acquisition"],["payroll"],["taxation"],["auditing"],["excel","ms excel","microsoft excel","advanced excel"],["powerpoint","ms powerpoint"],["ms word","microsoft word"],["ms project","microsoft project"],["staad pro","staad.pro","staad"],["solidworks","solid works"],["autocad","auto cad"],["c++","cpp"],["c#","c sharp"],[".net","dotnet","asp.net"],["google ads","adwords"],["meta ads","facebook ads","instagram ads"],["social media marketing","smm"],["seo","search engine optimization"],["sem","search engine marketing"],["crm","customer relationship management"],["ehr","emr","electronic health records"],["bar bending schedule","bbs"],["boq","bill of quantities"],["gd&t","gdt"],["p&id","piping and instrumentation diagram"],["sap fico","sap fi"],["hrms","hris"],["training and development","l&d"],["vapt","vulnerability assessment and penetration testing"],["ui/ux","ui ux","ux/ui"],["r programming","r language"],["business development","bd"],["key account management","kam"],["accounts payable"],["accounts receivable"],["bank reconciliation","reconciliation"],["ind as","ifrs"],["gaap"],["tds"],["income tax","itr filing"],["financial analysis"],["forecasting"],["variance analysis"],["mis reporting","mis"],["statutory audit"],["internal audit"],["quickbooks"],["zoho books"],["valuation"],["equity research"],["investment banking"],["risk management"],["kyc"],["aml","anti money laundering"],["b2b sales"],["b2c sales"],["lead generation"],["cold calling"],["hubspot"],["zoho crm"],["negotiation"],["account management"],["channel sales"],["content marketing"],["email marketing"],["google analytics"],["copywriting"],["brand management"],["market research"],["campaign management"],["performance marketing"],["sourcing"],["onboarding"],["employee engagement"],["performance management"],["compensation and benefits"],["labour laws","labor laws"],["statutory compliance"],["hr operations"],["patient care"],["bls","basic life support"],["acls"],["phlebotomy"],["pharmacovigilance"],["medical coding"],["icd-10"],["clinical research"],["lesson planning"],["classroom management"],["curriculum development"],["logistics"],["inventory management"],["warehouse management"],["vendor management"],["sap mm"],["sap sd"],["demand planning"],["purchase orders","purchase order"],["import export","exim"],["customer support"],["customer service"],["zendesk"],["freshdesk"],["illustrator","adobe illustrator"],["indesign"],["canva"],["coreldraw"],["after effects"],["premiere pro"],["ui design"],["ux design"],["wireframing"],["prototyping"],["user research"],["adobe xd"],["blender"],["3ds max"],["sketchup"],["contract drafting"],["legal research"],["litigation"],["due diligence"],["data entry"],["food safety"],["front office"],["pmp"],["prince2"],["kanban"],["project planning"],["angular"],["vue","vue.js"],["next.js","nextjs"],["php"],["laravel"],["ruby on rails","rails"],["swift"],["kotlin"],["android"],["ios development"],["flutter"],["react native"],["graphql"],["redis"],["elasticsearch"],["bash","shell scripting"],["powershell"],["github"],["gitlab"],["selenium"],["cypress"],["unit testing"],["test automation","automation testing"],["manual testing"],["api testing"],["postman"],["jmeter"],["sdlc"],["oop","object oriented programming"],["data structures","dsa"],["algorithms"],["system design"],["vba"],["power query"],["looker"],["bigquery"],["snowflake"],["databricks"],["airflow"],["etl"],["data warehousing"],["data modeling","data modelling"],["a/b testing"],["ansible"],["helm"],["prometheus"],["grafana"],["devops"],["sre","site reliability"],["soc","security operations center"],["owasp"],["cissp"],["ceh"],["comptia security+","security+"],["threat hunting"],["malware analysis"],["cloud security"],["iam","identity and access management"],["pcb design"],["embedded systems","embedded c"],["microcontrollers","microcontroller"],["arduino"],["raspberry pi"],["vlsi"],["verilog"],["vhdl"],["fpga"],["power electronics"],["hvac"],["ht/lt panels","lt panels","ht panels"],["dg sets","diesel generator"],["ups"],["energy audit"],["solar pv"],["electrical maintenance"],["cable sizing"],["load calculation"],["earthing"],["lighting design"],["dialux"],["catia"],["creo"],["ansys"],["fea","finite element analysis"],["cfd"],["cnc","cnc programming"],["welding"],["sheet metal"],["injection molding","injection moulding"],["tool design"],["jigs and fixtures"],["piping"],["pipe stress","caesar ii"],["plant maintenance"],["tpm","total productive maintenance"],["5s"],["kaizen"],["iso 9001"],["apqp"],["ppap"],["fmea"],["spc","statistical process control"],["msa"],["production planning"],["mrp"],["etabs"],["revit"],["civil 3d"],["primavera","p6"],["quantity surveying"],["estimation","estimating"],["costing"],["site execution"],["structural design"],["rcc"],["surveying"],["total station"],["billing"],["road construction"],["building construction"],["qa/qc"],["process engineering"],["hysys","aspen hysys"],["aspen plus"],["gmp","good manufacturing practice"],["haccp"]];
 /* having the specific skill proves the broader one */
 const SKILL_IMPLIES = {"artificial intelligence":["machine learning","deep learning","natural language processing","computer vision","large language models","generative ai"],"generative ai":["large language models","prompt engineering","langchain","retrieval augmented generation"],"machine learning":["deep learning","tensorflow","pytorch","scikit-learn","keras"],"deep learning":["tensorflow","pytorch","keras"],"data analysis":["pandas","data science","statistics","power bi","tableau","excel","sql"],"qa/qc":["quality assurance","quality control"],"quality control":["qa/qc"],"quality assurance":["qa/qc"],"cloud":["aws","azure","gcp"]};
 const SKILL_GROUPS = SKILL_PHRASES.filter(p=> !SKILL_ALIASES.some(g=> g.includes(p))).map(p=>[p]).concat(SKILL_ALIASES);
@@ -1235,10 +1236,19 @@ function getBullets(W){
   return implicit.length ? {list:implicit, marked:false} : {list:explicit, marked:explicit.length>0};
 }
 const stripBul = b => b.replace(BUL,"");
+/* present-tense forms of the strong verbs, accepted for the job you are in now ("Configure RTUs…") */
+const PRESENT_VERBS = (()=>{ const irr = {led:'lead',built:'build',drove:'drive',wrote:'write',taught:'teach',sold:'sell',grew:'grow',won:'win',made:'make',ran:'run',oversaw:'oversee',took:'take',held:'hold',brought:'bring',found:'find',began:'begin',met:'meet',sent:'send',set:'set',cut:'cut',forecast:'forecast',troubleshot:'troubleshoot'}, out = new Set();
+  STRONG_VERBS.forEach(v=>{ const bases = irr[v] ? [irr[v]] : /ied$/.test(v) ? [v.slice(0,-3)+'y'] : /ed$/.test(v) ? [v.slice(0,-1), v.slice(0,-2), /([b-df-hj-np-tv-z])\1ed$/.test(v) ? v.slice(0,-3) : null] : [];
+    bases.filter(Boolean).forEach(b=>{ out.add(b); out.add(/(s|sh|ch|x|z|o)$/.test(b) ? b+'es' : /[^aeiou]y$/.test(b) ? b.slice(0,-1)+'ies' : b+'s'); }); });
+  return out; })();
+function currentJobBullets(W){
+  const set = new Set(); let cur = false;
+  (W.bySec.experience||[]).forEach(l=>{ if(DATE_RE.test(l) && !BUL.test(l)){ cur = /present|current|till\s*date|ongoing|\bnow\b/i.test(l); return; } if(cur) set.add(l); });
+  return set; }
 const firstWord = b => (stripBul(b).split(/\s+/)[0]||"").toLowerCase().replace(/[^a-z]/g,"");
 const hasNumber = b => /\d/.test(stripBul(b));
 function tokenize(text){
-  return (text.toLowerCase().match(/[a-z][a-z0-9+.#/-]{1,}/g)||[]).map(w=>w.replace(/[.\-/]+$/,'')).filter(w=> w.length>2 && !STOPWORDS.has(w));
+  return (normAbbr(text).toLowerCase().match(/[a-z][a-z0-9+.#/-]{1,}/g)||[]).flatMap(w=>{ w=w.replace(/[.\-/]+$/,''); return w.includes('/') && w.split('/').every(x=>x.length>=3) ? w.split('/') : [w]; }).filter(w=> w.length>2 && !STOPWORDS.has(w));
 }
 function stem(w){
   if(w.length>5 && /ing$/.test(w)) return w.slice(0,-3);
@@ -1251,33 +1261,42 @@ function phraseIn(phrase, hay){
   const p = reEsc(phrase).replace(/\s+/g,'[\\s-]*');
   return new RegExp('(^|[^a-z0-9])'+p+'s?($|[^a-z0-9])','i').test(hay);
 }
+function normAbbr(t){ return t.replace(/\be\.\s?g\.?(?=[\s,(:])/gi,'such as').replace(/\bi\.\s?e\.?(?=[\s,(:])/gi,'that is').replace(/\betc\.?(?=[\s,).;:]|$)/gi,' '); }
+function expandSlash(t){ return t.replace(/\b([A-Za-z]{3,})\/([A-Za-z]{3,})\s+([A-Za-z]{3,})\b/g, (m,a,b,c)=> `${a} ${c}, ${b} ${c}`); }
 function jdTitle(jd){
   let m = jd.match(/(?:job title|position|role|designation)\s*[:\-]\s*([^\n.,;|]{3,60})/i);
   if(m) return m[1].trim();
   m = jd.match(new RegExp("(?:hiring|looking for|seeking|opening for|vacancy for)\\s+(?:an?\\s+|the\\s+)?((?:[A-Za-z/&+.#-]+\\s+){0,4}(?:"+ROLE_NOUN+"))\\b","i"));
   if(m) return m[1].trim();
   const first = (jd.split('\n').map(l=>l.trim()).find(Boolean)||'');
-  if(first.length<=60 && new RegExp("\\b("+ROLE_NOUN+")\\b","i").test(first)) return first.replace(/[:\-–]+$/,'').trim();
+  const firstCore = first.split(/\s+[-–—|]\s+|\s*\|\s*/)[0].replace(/^(?:job\s*title|role|position)\s*[:\-]\s*/i,'');
+  if(firstCore.length<=70 && new RegExp("\\b("+ROLE_NOUN+")\\b","i").test(firstCore)) return firstCore.replace(/[:\-–]+$/,'').trim();
   return null;
 }
 
 /* any job description: also pick out the tools and skills it names that are not in the lists above */
 const JD_CAPS_SKIP = new Set(['IT','HR','JD','CTC','LPA','NA','OK','USA','UK','UAE','INR','USD','THE','AND','FOR','WE','OUR','YOU','KRA','KPI','KPIS','MBA','BCA','MCA','BBA','BCOM','MCOM','ITI','PG','UG','CV','PF','ESI','ASAP','FAQ','CEO','CTO','COO','VP','AVP','MNC','PAN','NCR','WFH','WFO','EOD','TBD','ETC','NOTE','JOB','ROLE','SKILLS','ABOUT','REQUIRED','PREFERRED','RESPONSIBILITIES','REQUIREMENTS','QUALIFICATIONS','EXPERIENCE','LOCATION','SALARY','BENEFITS','DEGREE','BE','BTECH','ME','MTECH','BSC','MSC','PHD','A','I']);
-const JD_GENERIC = new Set("experience knowledge ability abilities skill skills strong good excellent great working work works understanding environment environments team teams fast-paced paced role roles etc various related relevant field fields industry industries basic advanced hands-on hands plus candidate candidates tools tool technologies technology concepts concept principles principle years year least minimum preferred required requirement requirements must should will similar other others including like such any all new latest proven solid sound deep in-depth thorough familiarity proficiency exposure background degree bachelor bachelors master masters equivalent qualification job position company clients client customers people business multiple different best practices practice standards standard processes process systems system methods methodologies methodology use using used applications application software hardware platform platforms solutions solution products product services service tasks task activities activity projects project area areas domain domains".split(' '));
+const JD_GENERIC = new Set("tools tool engineering design familiar quest key global location locations prepare perform customers customer looking join company requirements requirement responsibilities responsibility candidate candidates preferred plus based across within experience knowledge ability abilities skill skills strong good excellent great working work works understanding environment environments team teams fast-paced paced role roles etc various related relevant field fields industry industries basic advanced hands-on hands plus candidate candidates tools tool technologies technology concepts concept principles principle years year least minimum preferred required requirement requirements must should will similar other others including like such any all new latest proven solid sound deep in-depth thorough familiarity proficiency exposure background degree bachelor bachelors master masters equivalent qualification job position company clients client customers people business multiple different best practices practice standards standard processes process systems system methods methodologies methodology use using used applications application software hardware platform platforms solutions solution products product services service tasks task activities activity projects project area areas domain domains".split(' '));
 function cleanTerm(t){
-  t = t.replace(/\(.*?\)/g,' ').replace(/[“”"'`]/g,'').replace(/\s+/g,' ').trim();
+  t = t.replace(/\(.*?\)/g,' ').replace(/[()]/g,' ').replace(/[“”"'`]/g,'').replace(/\s+/g,' ').trim();
   t = t.replace(/^(?:a|an|the|both|either|strong|good|basic|advanced|hands-on|in-depth|solid|sound|working|proven|excellent|deep|thorough|at least|knowledge of|experience in|experience with|tools like|tools such as|such as|e\.g\.?|eg|including|like)\s+/i,'').replace(/\s+(?:skills?|tools?|concepts?|principles?|knowledge|experience|software|platforms?|is a plus|preferred|required|etc)\.?$/i,'').replace(/[.:;,\-–]+$/,'').trim();
   return t;
 }
 function extractJdTerms(jd){
+  jd = expandSlash(normAbbr(jd));
   const out = new Map(), addT = (t, w)=>{ t = cleanTerm(t); const low = t.toLowerCase(); if(!t || t.length<2 || t.length>40) return;
     const words = low.split(/\s+/); if(words.length>4) return; if(words.every(x=> JD_GENERIC.has(x) || STOPWORDS.has(x))) return;
     if(/^\d+$/.test(low)) return; out.set(low, Math.max(out.get(low)||0, w)); };
-  const lines = jd.split(/\n/);
+  const lines = jd.split(/\n/), inBrand = new Set();
+  /* vendor + product names, e.g. 'Eaton SMP gateway', 'Siemens SICAM' */
+  for(const m of jd.matchAll(/\b([A-Z][a-z]{2,})\s+((?:[A-Z][A-Z0-9]{1,}[A-Za-z0-9-]*)(?:\s+[A-Z0-9][A-Z0-9-]{1,})*)(?:\s+(gateway|gateways|controller|relay|relays|rtu|plc|software|suite|platform|server|hmi|scada|series|panel))?\b/g)){
+    if(JD_CAPS_SKIP.has(m[2].toUpperCase())) continue;
+    addT(m[0].replace(/s$/,''), 2); inBrand.add(m[2]);
+  }
   lines.forEach(line=>{
     const letters = line.replace(/[^A-Za-z]/g,''); if(letters.length>6 && letters===letters.toUpperCase()) return;
     (line.match(/(?<![A-Za-z0-9])(?:[A-Z][A-Za-z0-9]*[A-Z0-9][A-Za-z0-9+#&./-]*|[A-Za-z]+\+\+|[A-Za-z]+#|[A-Za-z]+\.js)(?![A-Za-z0-9])/g)||[]).forEach(tok=>{
-      const t = tok.replace(/[.\-/]+$/,''); if(JD_CAPS_SKIP.has(t.toUpperCase().replace(/[.\s]/g,''))) return; if(/^[A-Z][a-z]+$/.test(t)) return; addT(t, 2);
+      const t = tok.replace(/[.\-/]+$/,''); if(inBrand.has(t)) return; if(JD_CAPS_SKIP.has(t.toUpperCase().replace(/[.\s]/g,''))) return; if(/^[A-Z][a-z]+$/.test(t)) return; addT(t, 2);
     });
   });
   const cue = /(?:experience (?:in|with|of|on)|knowledge (?:of|in)|proficien(?:t|cy) (?:in|with)|familiar(?:ity)? with|skilled in|skills? in|expertise in|expert in|hands[- ]on (?:experience )?(?:in|with|on)|working knowledge of|understanding of|exposure to|competent in|well versed (?:in|with)|tools such as|tools like|such as)\s+([^.;\n]{3,200})/gi;
@@ -1287,12 +1306,14 @@ function extractJdTerms(jd){
   return [...out.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
 }
 function matchJd(resume, jd){
+  jd = expandSlash(normAbbr(jd)); resume = expandSlash(resume);
   const jdLow = jd.toLowerCase(), resLow = resume.toLowerCase();
   const groups = SKILL_GROUPS.filter(g=> g.some(p=> phraseIn(p, jdLow)));
   /* tools and skills the lists do not know yet */
   const known = groups.flat();
   extractJdTerms(jd).filter(t=> !known.some(k=> k===t || phraseIn(k, t) || phraseIn(t, k)) && !SOFT.some(sf=> phraseIn(sf, t)))
     .slice(0, Math.max(0, 22 - groups.length)).forEach(t=>{ groups.push([t]); known.push(t); });
+  for(let i=groups.length-1;i>=0;i--){ const n=groups[i][0]; if(!/\s/.test(n) && groups.some((g,j)=> j!==i && /\s/.test(g[0]) && phraseIn(n, g[0]))) groups.splice(i,1); }
   const hard = groups.map(g=>g[0]);
   const resStemSet = new Set(tokenize(resume).map(stem));
   const wordsIn = p => { const ws = p.split(/\s+/).filter(w=> w.length>2 && !STOPWORDS.has(w) && !JD_GENERIC.has(w)); return ws.length>1 && ws.every(w=> resStemSet.has(stem(w))); };
@@ -1302,8 +1323,8 @@ function matchJd(resume, jd){
   const softHit = soft.filter(p=> phraseIn(p, resLow));
   const covered = new Set([...groups.flat(), ...soft].join(' ').split(/[\s/]+/).map(stem));
   const freq = {};
-  tokenize(jd).forEach(w=>{ if(!covered.has(stem(w)) && !w.split('/').every(p=> covered.has(stem(p)))) freq[w]=(freq[w]||0)+1; });
-  const top = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,14).map(e=>e[0]);
+  tokenize(jd).forEach(w=>{ if(!covered.has(stem(w)) && !w.split('/').every(p=> covered.has(stem(p))) && !JD_GENERIC.has(w) && !JD_GENERIC.has(stem(w)) && !CITY_RE.test(w) && !/^(?:e\.g|i\.e|etc)$/.test(w)) freq[w]=(freq[w]||0)+1; });
+  const top = Object.entries(freq).filter(e=> e[1]>=2 || /[0-9+#]/.test(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,14).map(e=>e[0]);
   const resStems = new Set(tokenize(resume).map(stem));
   const wordHit = top.filter(w=> resStems.has(stem(w)));
   return {hard, hardHit, hardMiss: hard.filter(p=>!hardHit.includes(p)), soft, softHit, softMiss: soft.filter(p=>!softHit.includes(p)), top, wordHit, wordMiss: top.filter(w=>!wordHit.includes(w)), title: jdTitle(jd)};
@@ -1465,7 +1486,7 @@ function afkSplit(s){ const out=[]; let d=0, cur=''; for(const ch of s){ if(ch==
 function afkJob(t, date){
   let rng = date || ((t.match(DATE_RE)||[])[0] || '');
   let rest = date ? t : t.replace(DATE_RE, ' ');
-  const dur = (rest.match(/\b\d+\s*\+?\s*(?:months?|mos?|years?|yrs?)\b/i)||[''])[0]; if(dur) rest = rest.replace(dur,' ');
+  const dur = (rest.match(/\b\d+\s*\+?\s*(?:months?|mos?|years?|yrs?)(?:\s*,?\s*\d+\s*(?:months?|mos?))?\b/i)||[''])[0]; if(dur) rest = rest.replace(dur,' ');
   rest = rest.replace(/\(\s*\)|\[\s*\]/g,' ');
   let parts = rest.split(/\s*(?:[,|·—–]|\s-\s|\bat\b|@)\s*/).map(s=>{ s=s.trim(); if(/^\(/.test(s) && !/\)/.test(s)) s=s.slice(1); if(/\)$/.test(s) && !/\(/.test(s)) s=s.slice(0,-1); return s.trim(); }).filter(s=>s && !/^(?:from|to|since)$/i.test(s));
   let title='', company='', loc='';
@@ -1511,7 +1532,7 @@ function afkParse(text){
   if(locLine) K.city = locLine[1].trim();
   else { for(const l of lines.slice(0,6)){ if(!CONTACT_LINE.test(l)) continue; const c = l.split(/\s*[|•·]\s*/).find(x=>CITY_RE.test(x.trim()) || /,\s*(india|[A-Z][a-z]+)$/.test(x.trim()) && !/@|\d{5}/.test(x)); if(c){ K.city = c.trim(); break; } } }
   K.contactTop = lines.slice(0,6).some(l=>/@/.test(l)) && lines.slice(0,6).some(l=>/\d{5}/.test(l));
-  let key='top', cur=null; const sum=[];
+  let key='top', cur=null, pend=null; const sum=[];
   blocks.forEach(b=>{
     if(b.type==='head'){ key = /language/i.test(b.text) ? 'languages' : /contact|personal/i.test(b.text) ? 'contact' : keyOf(b.text); K.heads.push({text:b.text, key}); cur=null; return; }
     const t = (b.text||'').trim(); if(!t) return;
@@ -1520,7 +1541,16 @@ function afkParse(text){
       const dm = DATE_RE.test(t);
       const lone = b.type!=='bullet' && !dm && t.split(/\s+/).length<=7 && ROLE_RE.test(t) && !/[.;:]$/.test(t);
       const head = lone || b.type==='bold' || !!b.date || (dm && b.type!=='bullet') || (b.type==='bullet' && t.length<150 && /[·|]/.test(t) && (COMPANY_RE.test(t) || /\b\d+\s*\+?\s*(?:months?|years?|yrs?)\b/i.test(t) || dm));
-      if(head){ const j = afkJob(t, b.date); if(cur && !cur.desc.length && (!cur.title || !cur.company || !cur.from)){ ['title','company','loc','from','to','dur'].forEach(f=>{ if(!cur[f] && j[f]) cur[f]=j[f]; }); if(j.current) cur.current=true; if(j.from) cur.yearOnly=j.yearOnly; } else { cur = j; K.jobs.push(cur); } return; }
+      /* a line that is only a place ("New Delhi, Delhi, India") is the job's location */
+      const placeOnly = b.type!=='bullet' && !dm && t.split(/\s+/).length<=6 && t.split(',').every(x=> CITY_RE.test(x.trim()) || /^(?:[A-Z][a-z]+\s?){1,3}$/.test(x.trim())) && CITY_RE.test(t.split(',')[0].trim());
+      if(placeOnly && cur && !cur.desc.length){ if(!cur.loc) cur.loc = t.split(',')[0].trim(); return; }
+      /* a line with only the company (and maybe its city), above or below the job title */
+      const coOnly = !head && b.type!=='bullet' && !dm && t.split(/\s+/).length<=9 && !/[.;:]$/.test(t) && !ROLE_RE.test(t.split(/[,|]/)[0]) && (COMPANY_RE.test(t) || (!cur || !cur.desc.length) && /^[A-Z][\w&.'-]*(?:\s+(?:[A-Z&][\w&.'-]*|and|of))*(?:\s*,\s*[A-Z][\w .]+)*$/.test(t));
+      if(coOnly){ const j = afkJob(t), co = j.company || j.title || t, lc = j.loc;
+        if(cur && !cur.desc.length && !cur.company){ cur.company = co; if(!cur.loc && lc) cur.loc = lc; } else pend = {company:co, loc:lc};
+        return; }
+      if(head){ const j = afkJob(t, b.date); if(cur && !cur.desc.length && (!cur.title || !cur.company || !cur.from)){ ['title','company','loc','from','to','dur'].forEach(f=>{ if(!cur[f] && j[f]) cur[f]=j[f]; }); if(j.current) cur.current=true; if(j.from) cur.yearOnly=j.yearOnly; } else { cur = j; K.jobs.push(cur); if(pend){ if(!cur.company) cur.company = pend.company; if(!cur.loc && pend.loc) cur.loc = pend.loc; } } pend = null; return; }
+      pend = null;
       if(cur) cur.desc.push(t); return;
     }
     if(key==='education'){ const te = t + (b.date ? ' — ' + b.date : ''); if(DEG_RE.test(t)) K.edu.push(afkEdu(te)); else K.certs.push(te); return; }
@@ -1651,10 +1681,11 @@ function analyse(resume, jd){
   const qTargets = bullets.filter(b=>!hasNumber(b) && !/\[[^\]]+\]/.test(b));
   add('content','Quantified impact', bullets.length ? quantRatio/0.6*100 : 0, bullets.length ? `${Math.round(quantRatio*100)}% of your bullets contain a number.` + (quantRatio<0.6 ? ' Aim for at least 60%: counts, percentages, time saved, money, scale. Only you know these figures, so answer a short question for each bullet.' : ' That is strong.') : 'No bullets to measure yet.',
     {w:3, quote: quantRatio<0.6 && qTargets[0] ? qTargets[0] : null, act: qTargets.length ? 'numbers' : null, actLabel:`Add my numbers (${Math.min(qTargets.length,12)} question${qTargets.length===1?'':'s'})`});
-  const verbRatio = bullets.length ? bullets.filter(b=>STRONG_VERBS.includes(firstWord(b))).length/bullets.length : 0;
-  const vTargets = bullets.filter(b=> !STRONG_VERBS.includes(firstWord(b)));
+  const curB = currentJobBullets(W), okVerb = b=> STRONG_VERBS.includes(firstWord(b)) || (curB.has(b) && PRESENT_VERBS.has(firstWord(b)));
+  const verbRatio = bullets.length ? bullets.filter(okVerb).length/bullets.length : 0;
+  const vTargets = bullets.filter(b=> !okVerb(b));
   const vFixable = vTargets.filter(b=> strengthen(stripBul(b)) !== stripBul(b));
-  add('content','Action verbs', bullets.length ? verbRatio/0.8*100 : 0, bullets.length ? `${Math.round(verbRatio*100)}% of your bullets open with a strong past-tense action verb.` + (verbRatio<0.8 ? ' Start each one with a verb such as commissioned, built, reduced or resolved.' : '') + (vTargets.length>vFixable.length && verbRatio<0.8 ? ` ${vTargets.length-vFixable.length} bullet${vTargets.length-vFixable.length>1?'s start':' starts'} with a noun or an unusual word, so rewrite ${vTargets.length-vFixable.length>1?'those':'it'} by hand or with the AI rewrite.` : '') : 'No bullets to measure yet.',
+  add('content','Action verbs', bullets.length ? verbRatio/0.8*100 : 0, bullets.length ? `${Math.round(verbRatio*100)}% of your bullets open with a strong action verb (past tense for earlier jobs; present tense is fine for your current job).` + (verbRatio<0.8 ? ' Start each one with a verb such as commissioned, built, reduced or resolved.' : '') + (vTargets.length>vFixable.length && verbRatio<0.8 ? ` ${vTargets.length-vFixable.length} bullet${vTargets.length-vFixable.length>1?'s start':' starts'} with a noun or an unusual word, so rewrite ${vTargets.length-vFixable.length>1?'those':'it'} by hand or with the AI rewrite.` : '') : 'No bullets to measure yet.',
     {w:2.5, quote: verbRatio<0.8 && vTargets[0] ? vTargets[0] : null, fix: vFixable.length ? (txt=>{ vFixable.forEach(b=>{ const mm=b.match(BUL), marker=mm?mm[0]:''; txt = txt.replace(b, ()=> marker + strengthen(b.slice(marker.length))); }); return txt; }) : null, fixLabel:`Fix ${vFixable.length} bullet opening${vFixable.length===1?'':'s'} automatically`});
   const foundWeak = []; bullets.forEach(b=> WEAK.forEach(w=>{ if(b.toLowerCase().includes(w)) foundWeak.push({phrase:w, bullet:b}); }));
   add('content','Weak phrases', bullets.length ? 100*(1 - Math.min(1, foundWeak.length/bullets.length*1.6)) : 100, foundWeak.length ? `${foundWeak.length} bullet${foundWeak.length>1?'s use':' uses'} passive phrasing: ${esc([...new Set(foundWeak.map(f=>'"'+f.phrase+'"'))].join(', '))}. Say what you did instead.` : 'No passive phrases such as "responsible for" or "worked on".',
@@ -1672,15 +1703,17 @@ function analyse(resume, jd){
   add('content','Spelling', 100 - typos.length*25, typos.length ? `Likely misspelling${typos.length>1?'s':''}: ${esc(typos.map(t=>`${t.w} → ${SPELL[t.k]}`).join(', '))}. This checks common resume typos only, so proofread as well.` : 'No common resume misspellings found. This is a short list, so still proofread.',
     {w:1.2, fix: typos.length ? (txt=>{ typos.forEach(t=>{ txt = txt.replace(new RegExp('\\b'+reEsc(t.k)+'\\b','gi'), m=> m[0]===m[0].toUpperCase() ? SPELL[t.k][0].toUpperCase()+SPELL[t.k].slice(1) : SPELL[t.k]); }); return txt; }) : null, fixLabel:'Correct spelling'});
   const gram = grammarScan(resume, bullets), gramN = gram.reduce((t,g)=>t+Math.min(g.n,3),0);
-  add('content','Grammar and punctuation', 100 - gramN*9, gram.length ? `Found ${esc(gram.map(g=>g.label+(g.n>1?' ('+g.n+')':'')).join('; '))}. These rules catch mechanical slips only, so still read it aloud once.` : 'No extra spaces, repeated words, article or punctuation slips found. Still read it aloud once.',
+  add('content','Grammar and punctuation', gram.length ? Math.min(74, 100 - gramN*9) : 100, gram.length ? `Found ${esc(gram.map(g=>g.label+(g.n>1?' ('+g.n+')':'')).join('; '))}. These rules catch mechanical slips only, so still read it aloud once.` : 'No extra spaces, repeated words, article or punctuation slips found. Still read it aloud once.',
     {w:2, quote: (gram.find(g=>g.sample)||{}).sample || null, fix: gram.length ? grammarFix : null, fixLabel:'Fix grammar and punctuation'});
   const pages = pdfInfo ? pdfInfo.pages : null;
   let lenScore=100, lenTxt=`${wordCount} words${pages?` on ${pages} page${pages>1?'s':''}`:''}, a good length.`;
   if(wordCount<200){ lenScore=40; lenTxt=`${wordCount} words is short. Below about 250 words a resume lacks the keywords and evidence recruiters look for.`; }
   else if(wordCount>900 || (pages && pages>2)){ lenScore=60; lenTxt=`${wordCount} words${pages?` on ${pages} pages`:''} is long. Keep to one page, or two for 8+ years of experience.`; }
   add('content','Resume length', lenScore, lenTxt);
-  const buzz = BUZZ.filter(b=> low.includes(b));
-  add('content','Buzzwords', 100 - buzz.length*20, buzz.length ? `Generic claims found: ${esc(buzz.join(', '))}. Replace each with a result, a tool or a number.` : 'No empty buzzwords.', {w:.6});
+  /* company and product names are not buzzwords: 'Synergy Systems and Solutions' is a name, 'created synergy' is a cliché */
+  const buzzText = resume.replace(/\b[A-Z][a-z]+(?:[- ][A-Z][a-z]+)*(?=\s+(?:[A-Z][a-z]+|&|and\s+[A-Z]|Pvt|Ltd|Inc|LLP|Technologies|Systems|Solutions))/g, m=> /^(synergy|dynamic)/i.test(m) ? ' ' : m).toLowerCase();
+  const buzz = BUZZ.filter(b=> buzzText.includes(b));
+  add('content','Buzzwords', buzz.length ? Math.min(74, 100 - buzz.length*20) : 100, buzz.length ? `Generic claims found: ${esc(buzz.join(', '))}. Replace each with a result, a tool or a number.` : 'No empty buzzwords.', {w:.6});
   const pron = (bullets.join('\n').match(/\b(I|I'm|I've)\b|\b(my|we|our)\b/g)||[]).length;
   add('content','First-person pronouns', pron>=2?50:100, pron>=2 ? `"I", "my" or "we" appear ${pron} times in your bullets. Drop them and start with the verb.` : 'Bullets are written without "I" or "my".', {w:.8});
   const slash = /\b(0?[1-9]|1[0-2])\/\d{4}\b/.test(resume), monthD = new RegExp("\\b"+MONTH+"\\s+\\d{4}\\b","i").test(resume), anyYear = /\b(19|20)\d{2}\b/.test(resume);
@@ -1695,9 +1728,10 @@ function analyse(resume, jd){
     add('tailor','Hard skills match', J.hard.length ? J.hardHit.length/J.hard.length*100 : 0, J.hard.length ? `${J.hardHit.length} of ${J.hard.length} technical skills named in the job are in your resume.` + (J.hardMiss.length ? ` Missing: ${esc(J.hardMiss.join(', '))}.` : '') : 'No recognised technical skills in this job description.', {w:3, na:!J.hard.length});
     add('tailor','Soft skills match', J.soft.length ? J.softHit.length/J.soft.length*100 : 0, J.soft.length ? `${J.softHit.length} of ${J.soft.length} soft skills the job asks for appear in your resume.` + (J.softMiss.length ? ` Missing: ${esc(J.softMiss.join(', '))}. Show them through an achievement, not a list.` : '') : 'The job description names no soft skills.', {na:!J.soft.length});
     if(J.title){
-      const head = (W.bySec.top.concat(W.bySec.summary||[])).join(' ').toLowerCase();
-      const words = J.title.toLowerCase().split(/[^a-z0-9+#]+/).filter(w=>w.length>1 && !STOPWORDS.has(w));
-      const hit = words.length && words.filter(w=> phraseIn(w, head)).length >= Math.max(1, Math.ceil(words.length*0.6));
+      const head = (W.bySec.top.concat(W.bySec.summary||[], (W.bySec.experience||[]).filter(l=> DATE_RE.test(l)))).join(' ').toLowerCase();
+      const core = J.title.split(/\s+[-–—|(,]\s*|\s*\(/)[0];
+      const words = core.toLowerCase().split(/[^a-z0-9+#]+/).filter(w=>w.length>1 && !STOPWORDS.has(w) && !/^(?:senior|sr|junior|jr|lead|principal|associate|assistant|trainee|graduate|entry|level|i|ii|iii|iv|executive|staff|fresher|experienced)$/.test(w) && !CITY_RE.test(w));
+      const hit = words.length && words.filter(w=> phraseIn(w, head) || phraseIn(stem(w), head)).length >= Math.max(1, Math.ceil(words.length*0.75));
       J.titleHit = !!hit;
       add('tailor','Job title match', hit?100:35, hit ? `The target title "${esc(J.title)}" appears in your header or summary.` : `The job title is "${esc(J.title)}", but it does not appear in your header or summary. If it honestly describes you, use it as your headline.`);
     } else add('tailor','Job title match', 0, 'No job title could be read from the job description.', {na:true});
@@ -1724,7 +1758,7 @@ function analyse(resume, jd){
   const tw = cats.reduce((a,c)=>a+c.weight,0);
   let total = Math.round(cats.reduce((a,c)=>a+c.score*c.weight,0)/tw);
   /* a well-written resume for the wrong job must not pass: job fit caps the score */
-  let fit = null, capped = false;
+  let fit = null, capped = false; const raw = total;
   if(J){
     const tc = cats.find(c=>c.id==='tailor'), hardRatio = J.hard.length ? J.hardHit.length/J.hard.length : null;
     fit = Math.round(hardRatio!==null ? Math.min(tc.score, hardRatio*100*0.7 + tc.score*0.3) : tc.score);
@@ -1732,7 +1766,7 @@ function analyse(resume, jd){
     if(total > cap){ total = cap; capped = true; }
   }
   if(fileInfo && fileInfo.scanned && total > 40){ total = 40; capped = true; }
-  return {total, cats, checks, J, bullets, fit, capped};
+  return {total, raw, cats, checks, J, bullets, fit, capped};
 }
 
 /* ---------- report ---------- */
@@ -1806,6 +1840,7 @@ function runSat(){
           <div class="gauge-num"><span class="n">${total}</span><span class="u">/ 100</span></div></div>
         <div class="verdict"><span class="stamp" style="color:${color}">${word}</span>
           ${R.J ? `<div class="jobfit" style="border-color:${R.fit>=65?'var(--good)':R.fit>=50?'var(--warn)':'var(--bad)'}"><b style="color:${R.fit>=65?'var(--good)':R.fit>=50?'var(--warn)':'var(--bad)'}">Job match: ${R.fit}%</b><span>${R.J.hard.length ? `${R.J.hardHit.length} of ${R.J.hard.length} key skills for this job are in your resume.` : 'No specific skills could be read from the job description.'} ${R.fit<35 ? 'This resume does not fit this job, so an ATS would rank it low however well it is written.' : R.fit<50 ? 'This is a weak fit for this job.' : R.fit<65 ? 'A partial fit: add the missing skills you really have.' : 'A good fit for this job.'}${R.capped ? ' The overall score is limited by this.' : ''}${R.J.short ? ' The job description is very short, so paste the full job posting for an accurate check.' : ''}</span></div>` : ''}
+          ${R.J && R.capped && R.raw > total ? `<div class="capnote" role="note"><b>Why ${R.raw} → ${total}?</b> Without the job description your resume scores <b>${R.raw}</b>. For this job only ${R.J.hardHit.length} of ${R.J.hard.length} required skills match (job match ${R.fit}%), so the score is held at <b>${total}</b>. ${R.J.hardMiss.length ? `Add the ones you really have: <b>${esc(R.J.hardMiss.slice(0,6).join(', '))}</b>.` : ''} Clear the job box to see the general score again.</div>` : ''}
           <p><b style="color:var(--ink)">${passed} of ${live.length} checks passed.</b> ${total>=80?"This should parse cleanly and read well to a recruiter.":total>=60?"A solid base with clear gaps. Work through the items marked to fix.":"Several issues are likely costing you interviews. Start with the red items."}</p>${delta}
           <div class="row" style="margin-top:10px;">${autoFixPlan(resumeEl.value, jd).txt!==resumeEl.value?'<button id="applyAll" class="btn sm dark" type="button">Apply all quick fixes</button>':''}${(()=>{ const nb = findBlanks(stripNotes(resumeEl.value)).length; return nb ? `<button id="fillNow" class="btn sm" type="button">Fill ${nb} blank${nb>1?'s':''} in [brackets]</button>` : ''; })()}<button id="rerunBtn" class="btn sm" type="button">Check again</button></div>${fixNote?`<p class="fixnote">${esc(fixNote)}</p>`:''}</div>
       </div>
@@ -2687,7 +2722,7 @@ function fitPages(root){
 function previewBlocks(){ const b = textToBlocks(stripNotes(resumeEl.value)); return b.filter(x=>x.type==='head').length>=2 ? b : textToBlocks(PREVIEW_SAMPLE); }
 function renderRack(){
   const blocks = previewBlocks();
-  $('rack').innerHTML = TEMPLATES.map(t=>`<button class="tpl" type="button" data-tpl="${t.id}" aria-pressed="${t.id===tplId}"><div class="pv-fit thumbfit">${pvHtml(blocks, t.id===tplId ? curTpl() : t)}</div><div><b>${t.name}</b><small>${t.use}</small></div><span class="row" style="justify-content:space-between;gap:6px;"><span class="pick">${t.id===tplId?'● SELECTED':'○ SELECT'}</span><span class="badge ${t.photo?'photo':t.layout?'two':''}">${t.photo?'Photo':t.layout?'2 columns':'ATS-safe'}</span></span></button>`).join('');
+  $('rack').innerHTML = TEMPLATES.map(t=>`<button class="tpl" type="button" data-tpl="${t.id}" aria-pressed="${t.id===tplId}" aria-label="${esc(t.name)} template: ${esc(t.use)}. ${t.photo?'With photo':t.layout?'Two columns':'ATS-safe'}.${t.id===tplId?' Selected.':''}"><div class="pv-fit thumbfit" aria-hidden="true">${pvHtml(blocks, t.id===tplId ? curTpl() : t)}</div><div><b>${t.name}</b><small>${t.use}</small></div><span class="row" style="justify-content:space-between;gap:6px;"><span class="pick">${t.id===tplId?'● SELECTED':'○ SELECT'}</span><span class="badge ${t.photo?'photo':t.layout?'two':''}">${t.photo?'Photo':t.layout?'2 columns':'ATS-safe'}</span></span></button>`).join('');
   $('tplName').textContent = curTpl().name;
   fitPages($('rack'));
 }
