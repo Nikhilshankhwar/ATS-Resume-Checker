@@ -1263,14 +1263,29 @@ function phraseIn(phrase, hay){
 }
 function normAbbr(t){ return t.replace(/\be\.\s?g\.?(?=[\s,(:])/gi,'such as').replace(/\bi\.\s?e\.?(?=[\s,(:])/gi,'that is').replace(/\betc\.?(?=[\s,).;:]|$)/gi,' '); }
 function expandSlash(t){ return t.replace(/\b([A-Za-z]{3,})\/([A-Za-z]{3,})\s+([A-Za-z]{3,})\b/g, (m,a,b,c)=> `${a} ${c}, ${b} ${c}`); }
+/* "SCADA/HMI System, Communication System Engineer" lists three roles: split them and share the role noun */
+function titleAlts(t){
+  if(!t || !/[,\/&;]|\s(?:and|or)\s/.test(t)) return [t];
+  const nm = t.match(new RegExp('\\b(?:'+ROLE_NOUN+')s?\\s*$','i')), noun = nm ? nm[0].trim() : '';
+  const out = [];
+  t.split(/\s*[,;]\s*|\s+\/\s+|\s+(?:and|or|&)\s+/).map(x=>x.trim()).filter(Boolean).forEach(part=>{
+    if(noun && !new RegExp('\\b(?:'+ROLE_NOUN+')s?\\b','i').test(part)) part = part + ' ' + noun;
+    const sm = part.match(/^(.*?)\b([A-Za-z0-9+#.]+)\/([A-Za-z0-9+#.]+)\b(.*)$/);
+    if(sm && sm[2].length>1 && sm[3].length>1 && !/^(?:i\/o|ci\/cd|tcp\/ip)$/i.test(sm[2]+'/'+sm[3])) [sm[2], sm[3]].forEach(v=> out.push((sm[1]+v+sm[4]).replace(/\s+/g,' ').trim()));
+    else out.push(part);
+  });
+  return [...new Set(out)].filter(x=> x.split(/\s+/).length<=8);
+}
 function jdTitle(jd){
-  let m = jd.match(/(?:job title|position|role|designation)\s*[:\-]\s*([^\n.,;|]{3,60})/i);
-  if(m) return m[1].trim();
-  m = jd.match(new RegExp("(?:hiring|looking for|seeking|opening for|vacancy for)\\s+(?:an?\\s+|the\\s+)?((?:[A-Za-z/&+.#-]+\\s+){0,4}(?:"+ROLE_NOUN+"))\\b","i"));
-  if(m) return m[1].trim();
+  let m = jd.match(/(?:job title|job role|position title|designation)\s*[:\-]\s*([^\n;|]{3,90})/i);
+  if(m) return m[1].trim().replace(/[.:]+$/,'');
   const first = (jd.split('\n').map(l=>l.trim()).find(Boolean)||'');
   const firstCore = first.split(/\s+[-–—|]\s+|\s*\|\s*/)[0].replace(/^(?:job\s*title|role|position)\s*[:\-]\s*/i,'');
-  if(firstCore.length<=70 && new RegExp("\\b("+ROLE_NOUN+")\\b","i").test(firstCore)) return firstCore.replace(/[:\-–]+$/,'').trim();
+  if(firstCore.length<=90 && new RegExp("\\b("+ROLE_NOUN+")s?\\b","i").test(firstCore) && !/[.!?]$/.test(firstCore) && firstCore.split(/\s+/).length<=12 && !/^(?:we|our|you|are|join|looking|hiring|about|company|the|an?|this|job description)\b/i.test(firstCore) && !/\b(?:is|are|will|join|looking|hiring|seeking|responsible)\b/i.test(firstCore)) return firstCore.replace(/[:\-–]+$/,'').trim();
+  m = jd.match(/(?:^|\n)\s*(?:position|role)\s*[:\-]\s*([^\n;|]{3,90})/i);
+  if(m && new RegExp("\\b("+ROLE_NOUN+")s?\\b","i").test(m[1])) return m[1].trim().replace(/[.:]+$/,'');
+  m = jd.match(new RegExp("(?:hiring|looking for|seeking|opening for|vacancy for)\\s+(?:an?\\s+|the\\s+)?((?:[A-Za-z/&+.#-]+\\s+){0,4}(?:"+ROLE_NOUN+"))\\b","i"));
+  if(m) return m[1].trim();
   return null;
 }
 
@@ -1733,11 +1748,15 @@ function analyse(resume, jd){
     add('tailor','Soft skills match', J.soft.length ? J.softHit.length/J.soft.length*100 : 0, J.soft.length ? `${J.softHit.length} of ${J.soft.length} soft skills the job asks for appear in your resume.` + (J.softMiss.length ? ` Missing: ${esc(J.softMiss.join(', '))}. Show them through an achievement, not a list.` : '') : 'The job description names no soft skills.', {na:!J.soft.length});
     if(J.title){
       const head = (W.bySec.top.concat(W.bySec.summary||[], (W.bySec.experience||[]).filter(l=> DATE_RE.test(l)))).join(' ').toLowerCase();
-      const core = J.title.split(/\s+[-–—|(,]\s*|\s*\(/)[0];
-      const words = core.toLowerCase().split(/[^a-z0-9+#]+/).filter(w=>w.length>1 && !STOPWORDS.has(w) && !/^(?:senior|sr|junior|jr|lead|principal|associate|assistant|trainee|graduate|entry|level|i|ii|iii|iv|executive|staff|fresher|experienced)$/.test(w) && !CITY_RE.test(w));
-      const hit = words.length && words.filter(w=> phraseIn(w, head) || phraseIn(stem(w), head)).length >= Math.max(1, Math.ceil(words.length*0.75));
+      const alts = titleAlts(J.title.split(/\s+[-–—|]\s*|\s*\(/)[0].trim());
+      const scoreT = tt => { const words = tt.toLowerCase().split(/[^a-z0-9+#]+/).filter(w=>w.length>1 && !STOPWORDS.has(w) && !/^(?:senior|sr|junior|jr|lead|principal|associate|assistant|trainee|graduate|entry|level|i|ii|iii|iv|executive|staff|fresher|experienced)$/.test(w) && !CITY_RE.test(w));
+        const n = words.filter(w=> phraseIn(w, head) || phraseIn(stem(w), head)).length; return {tt, n, ok: words.length && n >= Math.max(1, Math.ceil(words.length*0.75)), r: words.length ? n/words.length : 0}; };
+      const ranked = alts.map(scoreT).sort((a,b)=> (b.ok-a.ok) || (b.r-a.r));
+      const hit = ranked[0] && ranked[0].ok;
+      if(alts.length>1){ J.titleAll = alts; J.title = ranked[0].tt; }
       J.titleHit = !!hit;
-      add('tailor','Job title match', hit?100:35, hit ? `The target title "${esc(J.title)}" appears in your header or summary.` : `The job title is "${esc(J.title)}", but it does not appear in your header or summary. If it honestly describes you, use it as your headline.`);
+      const many = J.titleAll ? ` The job lists ${J.titleAll.length} titles: ${esc(J.titleAll.join('; '))}.` : '';
+      add('tailor','Job title match', hit?100:35, (hit ? `The target title "${esc(J.title)}" appears in your header, summary or job titles.` : `The job title is "${esc(J.title)}", but it does not appear in your header or summary. If it honestly describes you, use it as your headline.`) + many);
     } else add('tailor','Job title match', 0, 'No job title could be read from the job description.', {na:true});
     const allMiss = [...J.hardMiss, ...J.softMiss, ...J.wordMiss];
     add('tailor','Keyword coverage', J.top.length ? J.wordHit.length/J.top.length*100 : 100, J.top.length ? `${J.wordHit.length} of the ${J.top.length} most frequent other terms in the job appear in your resume.` : 'No other frequent terms to match.',
