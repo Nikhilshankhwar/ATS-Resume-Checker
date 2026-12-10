@@ -1291,7 +1291,7 @@ function jdTitle(jd){
 
 /* any job description: also pick out the tools and skills it names that are not in the lists above */
 const JD_CAPS_SKIP = new Set(['IT','HR','JD','CTC','LPA','NA','OK','USA','UK','UAE','INR','USD','THE','AND','FOR','WE','OUR','YOU','KRA','KPI','KPIS','MBA','BCA','MCA','BBA','BCOM','MCOM','ITI','PG','UG','CV','PF','ESI','ASAP','FAQ','CEO','CTO','COO','VP','AVP','MNC','PAN','NCR','WFH','WFO','EOD','TBD','ETC','NOTE','JOB','ROLE','SKILLS','ABOUT','REQUIRED','PREFERRED','RESPONSIBILITIES','REQUIREMENTS','QUALIFICATIONS','EXPERIENCE','LOCATION','SALARY','BENEFITS','DEGREE','BE','BTECH','ME','MTECH','BSC','MSC','PHD','A','I']);
-const JD_GENERIC = new Set("enhance enhancement benefit thing make create ensure provide help use new high well also able various include opportunity growth culture apply deliver improve maintain support drive achieve meet need want get give take keep bring allow enable offer seek add join grow learn share build part way day time year month week level range type kind lot best better great high highly key core main major overall daily regular regularly effective effectively efficient efficiently successful successfully excellent tools tool engineering design familiar quest key global location locations prepare perform customers customer looking join company requirements requirement responsibilities responsibility candidate candidates preferred plus based across within experience knowledge ability abilities skill skills strong good excellent great working work works understanding environment environments team teams fast-paced paced role roles etc various related relevant field fields industry industries basic advanced hands-on hands plus candidate candidates tools tool technologies technology concepts concept principles principle years year least minimum preferred required requirement requirements must should will similar other others including like such any all new latest proven solid sound deep in-depth thorough familiarity proficiency exposure background degree bachelor bachelors master masters equivalent qualification job position company clients client customers people business multiple different best practices practice standards standard processes process systems system methods methodologies methodology use using used applications application software hardware platform platforms solutions solution products product services service tasks task activities activity projects project area areas domain domains".split(' '));
+const JD_GENERIC = new Set("technical discipline disciplines utility utilities industrial industry industries projects project sector field domain environment environments enhance enhancement benefit thing make create ensure provide help use new high well also able various include opportunity growth culture apply deliver improve maintain support drive achieve meet need want get give take keep bring allow enable offer seek add join grow learn share build part way day time year month week level range type kind lot best better great high highly key core main major overall daily regular regularly effective effectively efficient efficiently successful successfully excellent tools tool engineering design familiar quest key global location locations prepare perform customers customer looking join company requirements requirement responsibilities responsibility candidate candidates preferred plus based across within experience knowledge ability abilities skill skills strong good excellent great working work works understanding environment environments team teams fast-paced paced role roles etc various related relevant field fields industry industries basic advanced hands-on hands plus candidate candidates tools tool technologies technology concepts concept principles principle years year least minimum preferred required requirement requirements must should will similar other others including like such any all new latest proven solid sound deep in-depth thorough familiarity proficiency exposure background degree bachelor bachelors master masters equivalent qualification job position company clients client customers people business multiple different best practices practice standards standard processes process systems system methods methodologies methodology use using used applications application software hardware platform platforms solutions solution products product services service tasks task activities activity projects project area areas domain domains".split(' '));
 function cleanTerm(t){
   t = t.replace(/\(.*?\)/g,' ').replace(/[()]/g,' ').replace(/[“”"'`]/g,'').replace(/\s+/g,' ').trim();
   t = t.replace(/^(?:a|an|the|both|either|strong|good|basic|advanced|hands-on|in-depth|solid|sound|working|proven|excellent|deep|thorough|at least|knowledge of|experience in|experience with|tools like|tools such as|such as|e\.g\.?|eg|including|like)\s+/i,'').replace(/\s+(?:skills?|tools?|concepts?|principles?|knowledge|experience|software|platforms?|is a plus|preferred|required|etc)\.?$/i,'').replace(/[.:;,\-–]+$/,'').trim();
@@ -1303,6 +1303,11 @@ function extractJdTerms(jd){
     const words = low.split(/\s+/); if(words.length>4) return; if(words.every(x=> JD_GENERIC.has(x) || STOPWORDS.has(x))) return;
     if(/^\d+$/.test(low)) return; out.set(low, Math.max(out.get(low)||0, w)); };
   const lines = jd.split(/\n/), inBrand = new Set();
+  /* runs of acronyms like "NERC CIP" or "ISA 62443" name one standard */
+  for(const m of jd.matchAll(/\b([A-Z]{2,6})((?:\s+(?:[A-Z]{2,6}|\d{3,5}(?:-\d+)*))+)\b/g)){
+    const toks = m[0].split(/\s+/); if(toks.some(x=> JD_CAPS_SKIP.has(x))) continue;
+    if(toks.filter(x=>/[A-Z]/.test(x)).every(x=> SKILL_PHRASES.includes(x.toLowerCase()))) continue;
+    addT(m[0], 2); toks.forEach(x=> inBrand.add(x)); }
   /* vendor + product names, e.g. 'Eaton SMP gateway', 'Siemens SICAM' */
   for(const m of jd.matchAll(/\b([A-Z][a-z]{2,})\s+((?:[A-Z][A-Z0-9]{1,}[A-Za-z0-9-]*)(?:\s+[A-Z0-9][A-Z0-9-]{1,})*)(?:\s+(gateway|gateways|controller|relay|relays|rtu|plc|software|suite|platform|server|hmi|scada|series|panel))?\b/g)){
     if(JD_CAPS_SKIP.has(m[2].toUpperCase())) continue;
@@ -1329,13 +1334,16 @@ function matchJd(resume, jd){
   extractJdTerms(jd).filter(t=> !known.some(k=> k===t || phraseIn(k, t) || phraseIn(t, k)) && !SOFT.some(sf=> phraseIn(sf, t)))
     .slice(0, Math.max(0, 22 - groups.length)).forEach(t=>{ groups.push([t]); known.push(t); });
   for(let i=groups.length-1;i>=0;i--){ const n=groups[i][0]; if(!/\s/.test(n) && groups.some((g,j)=> j!==i && /\s/.test(g[0]) && phraseIn(n, g[0]))) groups.splice(i,1); }
+  /* "nerc cip" and "nerc cip compliance" are the same skill: keep the shorter name */
+  for(let i=groups.length-1;i>=0;i--){ const n=groups[i][0]; if(/\s/.test(n) && groups.some((g,j)=> j!==i && /\s/.test(g[0]) && n.startsWith(g[0]+' '))) groups.splice(i,1); }
   const hard = groups.map(g=>g[0]);
   const resStemSet = new Set(tokenize(resume).map(stem));
   const wordsIn = p => { const ws = p.split(/\s+/).filter(w=> w.length>2 && !STOPWORDS.has(w) && !JD_GENERIC.has(w)); return ws.length>1 && ws.every(w=> resStemSet.has(stem(w))); };
   const inRes = name => { const g = SKILL_GROUPS.find(x=> x[0]===name) || [name]; return g.some(p=> phraseIn(p, resLow)); };
   const hardHit = groups.filter(g=> g.some(p=> phraseIn(p, resLow) || wordsIn(p)) || (SKILL_IMPLIES[g[0]]||[]).some(inRes)).map(g=>g[0]);
   const soft = SOFT.filter(p=> phraseIn(p, jdLow));
-  const softHit = soft.filter(p=> phraseIn(p, resLow));
+  const resSoft = resLow.replace(/\b(?:scada|serial|data|rtu|plc|network|modbus|iec|tcp|ethernet|fib(?:er|re)|radio|wireless|satellite|digital)\s+communications?\b|\bcommunications?\s+(?:protocols?|systems?|networks?|links?|interfaces?|modules?|equipment|channels?|cables?|ports?|devices?|lines?|failures?|faults?|gateways?|servers?|setup|configuration|errors?|engineering|infrastructure|cards?|panels?)\b|\bprotection\s+coordination\b|\binsulation\s+coordination\b/g,' ');
+  const softHit = soft.filter(p=> phraseIn(p, resSoft));
   const covered = new Set([...groups.flat(), ...soft].join(' ').split(/[\s/]+/).map(stem));
   const freq = {};
   tokenize(jd).forEach(w=>{ if(!covered.has(stem(w)) && !w.split('/').every(p=> covered.has(stem(p))) && ![w, stem(w), stem(w)+'e'].some(x=> JD_GENERIC.has(x)) && !CITY_RE.test(w) && !/^(?:e\.g|i\.e|etc)$/.test(w)) freq[w]=(freq[w]||0)+1; });
@@ -1499,7 +1507,14 @@ const SCHOOL_RE = /universit|college|institut|school|academy|\biit\b|\bnit\b|\bi
 const GRADE_RE = /\b\d{1,2}(?:\.\d+)?\s?%|\bc?gpa\s*[:\-]?\s*\d+(?:\.\d+)?(?:\s*\/\s*10)?|\b\d(?:\.\d+)?\s*c?gpa\b|first division|second division|first class|distinction/i;
 const mmYYYY = ym => String(ym%12+1).padStart(2,'0') + '/' + Math.floor(ym/12);
 const yOnly = s => /^\s*(?:19|20)\d{2}\s*$/.test(s||'');
-function afkSplit(s){ const out=[]; let d=0, cur=''; for(const ch of s){ if(ch==='('||ch==='[') d++; if(ch===')'||ch===']') d=Math.max(0,d-1); if(d===0 && /[,;|•·]/.test(ch)){ out.push(cur); cur=''; } else cur+=ch; } out.push(cur); return out.map(x=>x.trim().replace(/\.$/,'')).filter(Boolean); }
+function afkSplit(s){ const raw = afkSplit0(s), out = [];
+  for(let i=0;i<raw.length;i++){ let cur = raw[i];
+    if(/\b(?:of|for|in|on|across|between|with)\s+[\w/-]+$/i.test(cur)){ let j = i+1; const tail = [];
+      while(j<raw.length && raw[j].split(/\s+/).length<=5){ tail.push(raw[j]); if(/\b(?:and|or|&)\b/i.test(raw[j])) break; j++; }
+      if(tail.length && /\b(?:and|or|&)\b/i.test(tail[tail.length-1])){ cur = cur + ', ' + tail.join(', '); i += tail.length; } }
+    out.push(cur); }
+  return out; }
+function afkSplit0(s){ const out=[]; let d=0, cur=''; for(const ch of s){ if(ch==='('||ch==='[') d++; if(ch===')'||ch===']') d=Math.max(0,d-1); if(d===0 && /[,;|•·]/.test(ch)){ out.push(cur); cur=''; } else cur+=ch; } out.push(cur); return out.map(x=>x.trim().replace(/\.$/,'')).filter(Boolean); }
 function afkJob(t, date){
   let rng = date || ((t.match(DATE_RE)||[])[0] || '');
   let rest = date ? t : t.replace(DATE_RE, ' ');
@@ -1572,7 +1587,23 @@ function afkParse(text){
       pend = null;
       if(cur) cur.desc.push(t); return;
     }
-    if(key==='education'){ const te = t + (b.date ? ' — ' + b.date : ''); if(DEG_RE.test(t)) K.edu.push(afkEdu(te)); else K.certs.push(te); return; }
+    if(key==='education'){ const te = t + (b.date ? ' — ' + b.date : '');
+      /* "Class XII and Class X (CBSE) · 2020, 2018" holds two entries */
+      const c12 = /\bclass\s*(?:xii|12(?:th)?)\b|\b12th\b|\bhsc\b|senior secondary/i, c10 = /\bclass\s*(?:x|10(?:th)?)\b(?!i)|\b10th\b|\bssc\b|\bmatric/i;
+      if(c12.test(t) && c10.test(t)){
+        const ys = te.match(/\b(?:19|20)\d{2}\b/g)||[], board = (t.match(/\b(?:CBSE|ICSE|ISC|NIOS|[A-Z]{2,6}\s+Board|State\s+Board|[A-Z][a-z]+\s+Board)\b/)||[''])[0];
+        const g = (t.match(new RegExp(GRADE_RE.source,'gi'))||[]);
+        const firstIs12 = t.search(c12) < t.search(c10);
+        const mk = (deg, y, gr) => ({degree:deg, field:'', school:board, from:'', to:y||'', grade:gr||''});
+        const e12 = mk('Class XII', firstIs12 ? ys[0] : ys[1], firstIs12 ? g[0] : g[1]), e10 = mk('Class X', firstIs12 ? ys[1] : ys[0], firstIs12 ? g[1] : g[0]);
+        K.edu.push(firstIs12 ? e12 : e10, firstIs12 ? e10 : e12); return; }
+      if(DEG_RE.test(t)){ K.edu.push(afkEdu(te)); return; }
+      /* the college / years / grade often sit on the line under the degree: they belong to it, not to certifications */
+      const last = K.edu[K.edu.length-1];
+      if(last && !/certif|qualified|course|nptel|udemy|coursera|exam|award|training|licen[cs]e/i.test(t) && (SCHOOL_RE.test(t) || GRADE_RE.test(t) || /\b(?:19|20)\d{2}\b/.test(te))){
+        const e2 = afkEdu(te); if(!last.school && e2.school) last.school = e2.school; else if(!last.school && e2.field) last.school = e2.field;
+        ['from','to','grade'].forEach(f=>{ if(!last[f] && e2[f]) last[f] = e2[f]; }); return; }
+      K.certs.push(te); return; }
     if(key==='skills'){ afkSplit(t.replace(/^[^:]{2,32}:\s*/,'')).forEach(s=>K.skills.push(s)); return; }
     if(key==='certifications'){ K.certs.push(t + (b.date ? ' — ' + b.date : '')); return; }
     if(key==='languages'){ afkSplit(t.replace(/^languages?\s*:\s*/i,'')).forEach(s=>K.langs.push(s)); return; }
@@ -1781,7 +1812,7 @@ function analyse(resume, jd){
   const tw = cats.reduce((a,c)=>a+c.weight,0);
   let total = Math.round(cats.reduce((a,c)=>a+c.score*c.weight,0)/tw);
   /* a well-written resume for the wrong job must not pass: job fit caps the score */
-  let fit = null, capped = false; const raw = total;
+  let fit = null, capped = false; const raw = (jd && jd.trim()) ? analyse(resume, '').total : total;  /* the same score the page shows with the job box empty */
   if(J){
     const tc = cats.find(c=>c.id==='tailor'), hardRatio = J.hard.length ? J.hardHit.length/J.hard.length : null;
     fit = Math.round(hardRatio!==null ? Math.min(tc.score, hardRatio*100*0.7 + tc.score*0.3) : tc.score);
@@ -1962,7 +1993,9 @@ function joinLines(lines){
     const isLabel = /^[A-Z][\w &/().+-]{1,32}:\s/.test(cur.text) && !/[,&/(\-–]$/.test(prev ? prev.text : '');
     const joinable = last && filled && gapOk && sameSize && !cur.bullet && !isLabel && !last.head
       && !isHeading(cur.text, false) && !(DATE_RE.test(cur.text) && cur.text.length < 60) && cur.x >= baseX - 3
-      && !(!anyBullet && cur.x > baseX + 6 && /[.;!]$/.test(prev.text) && /^[A-Z]/.test(cur.text));
+      && !(!anyBullet && cur.x > baseX + 6 && /[.;!]$/.test(prev.text) && /^[A-Z]/.test(cur.text))
+      /* a finished bullet followed by a title-like line further left ("B.Tech Final Year Project: …") starts a new entry */
+      && !(last.bullet && /[.!?]$/.test(prev.text) && /^[A-Z0-9]/.test(cur.text) && (cur.x < (last.x||0) - 2 || /\bproject\b|^[^.]{3,60}:\s/i.test(cur.text)));
     /* a heading split over two lines, like "EDUCATION AND" + "CERTIFICATIONS" */
     if(last && gapOk && /^[A-Z][A-Z &/]* (AND|&|OF)$/.test(last.text) && /^[A-Z][A-Z &/]{2,30}$/.test(cur.text)){ last.text += ' ' + cur.text; return; }
     if(joinable){
@@ -1972,7 +2005,7 @@ function joinLines(lines){
     let bullet = cur.bullet;
     /* bullets drawn as shapes leave no glyph: an indented line that starts a sentence is a list item */
     if(!anyBullet && !bullet && cur.x > baseX + 6 && /^[A-Z]/.test(cur.text) && cur.text.length > 25 && !DATE_RE.test(cur.text) && !isHeading(cur.text, false)) bullet = true;
-    out.push({text: cur.text, bullet, head: isHeading(cur.text, false) && !bullet});
+    out.push({text: cur.text, bullet, head: isHeading(cur.text, false) && !bullet, x: cur.x});
   });
   return out.map(o=> (o.bullet ? '• ' : '') + o.text).join('\n');
 }
