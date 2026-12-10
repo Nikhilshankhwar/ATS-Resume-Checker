@@ -304,8 +304,8 @@ code{font-family:var(--mono);background:var(--card2);border:1px solid var(--line
 .edgrid{display:grid;grid-template-columns:1fr minmax(300px,440px);gap:20px;align-items:start;}
 @media (max-width:940px){.edgrid{grid-template-columns:1fr;}}
 .pvside{position:sticky;top:76px;}
-#pvWrap{height:min(78vh,760px);overflow-y:auto;overscroll-behavior:contain;border-radius:3px;}
-#edBox{min-height:520px;max-height:min(88vh,1200px);overflow-y:auto;overscroll-behavior:contain;}
+#pvWrap{height:min(78vh,760px);overflow-y:auto;border-radius:3px;}
+#edBox{min-height:520px;max-height:min(88vh,1200px);overflow-y:auto;}
 @media (max-width:940px){.pvside{position:static;} #edBox{height:min(80vh,900px);min-height:0;max-height:none;}}
 .pvside,#edBox{contain:layout;}
 #edBox{display:grid;gap:12px;}
