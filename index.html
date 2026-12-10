@@ -1309,6 +1309,10 @@ function extractJdTerms(jd){
     const toks = m[0].split(/\s+/); if(toks.some(x=> JD_CAPS_SKIP.has(x))) continue;
     if(toks.filter(x=>/[A-Z]/.test(x)).every(x=> SKILL_PHRASES.includes(x.toLowerCase()))) continue;
     addT(m[0], 2); toks.forEach(x=> inBrand.add(x)); }
+  /* a brand or acronym with a tool name after it: 'TMW Test Harness', 'Omicron Test Universe', 'ASE Simulator' */
+  for(const m of jd.matchAll(/\b([A-Z]{2,6}|[A-Z][a-z]{2,}|[A-Z][a-z]+[A-Z][A-Za-z]*)\s+((?:[Tt]est\s+(?:[Hh]arness|[Uu]niverse|[Ss]et|[Ss]uite|[Kk]it|[Tt]ool))|[Ss]imulator|[Aa]naly[sz]er|[Ss]tudio|[Ww]orkbench|[Cc]onfigurator|[Tt]oolbox|[Ee]xplorer|[Tt]est\s+[Ee]quipment)\b/g)){
+    if(JD_CAPS_SKIP.has(m[1].toUpperCase()) || STOPWORDS.has(m[1].toLowerCase()) || JD_GENERIC.has(m[1].toLowerCase())) continue;
+    addT(m[0], 2); inBrand.add(m[1]); }
   /* vendor + product names, e.g. 'Eaton SMP gateway', 'Siemens SICAM' */
   for(const m of jd.matchAll(/\b([A-Z][a-z]{2,})\s+((?:[A-Z][A-Z0-9]{1,}[A-Za-z0-9-]*)(?:\s+[A-Z0-9][A-Z0-9-]{1,})*)(?:\s+(gateway|gateways|controller|relay|relays|rtu|plc|software|suite|platform|server|hmi|scada|series|panel))?\b/g)){
     if(JD_CAPS_SKIP.has(m[2].toUpperCase())) continue;
@@ -1344,7 +1348,9 @@ function matchJd(resume, jd){
   const hardHit = groups.filter(g=> g.some(p=> phraseIn(p, resLow) || wordsIn(p)) || (SKILL_IMPLIES[g[0]]||[]).some(inRes)).map(g=>g[0]);
   const soft = SOFT.filter(p=> phraseIn(p, jdLow));
   const resSoft = resLow.replace(/\b(?:scada|serial|data|rtu|plc|network|modbus|iec|tcp|ethernet|fib(?:er|re)|radio|wireless|satellite|digital)\s+communications?\b|\bcommunications?\s+(?:protocols?|systems?|networks?|links?|interfaces?|modules?|equipment|channels?|cables?|ports?|devices?|lines?|failures?|faults?|gateways?|servers?|setup|configuration|errors?|engineering|infrastructure|cards?|panels?)\b|\bprotection\s+coordination\b|\binsulation\s+coordination\b/g,' ');
-  const softHit = soft.filter(p=> phraseIn(p, resSoft));
+  /* "communication" counts only as a people skill: "communication skills", "clear communication", "communicated with clients", or its own item in a list */
+  const commSoft = /\bcommunication\s+skills?\b|\b(?:clear|effective|excellent|strong|good|verbal|written|oral|interpersonal|client|customer|stakeholder|team|business|cross-functional|professional)\s+(?:(?:and|&)\s+\w+\s+)?communications?\b|\bcommunicat(?:ed|es|ing|e)\s+(?:\w+\s+){0,3}(?:with|to)\s+(?:the\s+)?(?:clients?|customers?|teams?|stakeholders?|vendors?|management|engineers?|site|users?|contractors?)\b|(?:^|[\n:•,;|·]\s*)communications?\s*(?=$|[\n,;|·.])/m.test(resSoft);
+  const softHit = soft.filter(p=> /communicat/.test(p) ? commSoft || (p!=='communication' && phraseIn(p, resSoft)) : phraseIn(p, resSoft));
   const covered = new Set([...groups.flat(), ...soft].join(' ').split(/[\s/]+/).map(stem));
   const freq = {};
   tokenize(jd).forEach(w=>{ if(!covered.has(stem(w)) && !w.split('/').every(p=> covered.has(stem(p))) && ![w, stem(w), stem(w)+'e'].some(x=> JD_GENERIC.has(x)) && !CITY_RE.test(w) && !/^(?:e\.g|i\.e|etc)$/.test(w)) freq[w]=(freq[w]||0)+1; });
@@ -1539,6 +1545,14 @@ function afkJob(t, date){
     yearOnly = yOnly(m[1]) || (!current && yOnly(m[2])); }
   return {title, company, loc, from, to, current, dur:dur.trim(), yearOnly, desc:[]};
 }
+const BOARD_ONLY = /^(?:cbse|icse|isc|nios|ib|igcse|[a-z]{1,3}seb?|(?:[a-z]+\s+)?(?:state\s+)?board(?:\s+of\s+[a-z ]+)?|board\s*[:\-]?\s*\w+)$/i;
+/* the school's own name in an education line, never only its board ("CBSE") */
+function schoolName(t){
+  const parts = t.replace(/\b(?:19|20)\d{2}\b/g,' ').replace(new RegExp(GRADE_RE.source,'gi'),' ')
+    .replace(/\bclass\s*(?:xii|xi|x|12(?:th)?|10(?:th)?)\b|\b(?:12th|10th|hsc|ssc|senior secondary|secondary|matriculation|intermediate)\b|\b(?:and|&)\b/gi,' ')
+    .split(/\s*(?:[,|·—–()\/:;]|\s-\s)\s*/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=> /[a-z]{2}/i.test(x) && !BOARD_ONLY.test(x) && !CITY_RE.test(x) && !/^(?:board|percentage|marks|cgpa|gpa|year|passed|passing)$/i.test(x));
+  return parts.find(x=> /school|vidyalaya|vidya|academy|convent|public|college|institut|mandir|kendriya|high\b|\bdav\b|\bdps\b/i.test(x)) || '';
+}
 function afkEdu(t){
   let from='', to=''; const dm = t.match(DATE_RE);
   if(dm){ from = (dm[1].match(/(?:19|20)\d{2}/)||[''])[0]; to = /present|current/i.test(dm[2]) ? 'Present' : (dm[2].match(/(?:19|20)\d{2}/)||[''])[0]; }
@@ -1549,7 +1563,7 @@ function afkEdu(t){
   let degree='', field='', school='';
   const di = parts.findIndex(p=>DEG_RE.test(p));
   if(di>=0){ const p = parts[di]; const dm2 = p.match(DEG_RE); degree = dm2[0].trim(); const after = p.slice(dm2.index + dm2[0].length).replace(/^\s*(?:in|of|-)\s*/i,'').trim(); if(after && !SCHOOL_RE.test(after)) field = after; else if(after && SCHOOL_RE.test(after)) school = after; parts.splice(di,1); }
-  const si = parts.findIndex(p=>SCHOOL_RE.test(p)); if(si>=0 && !school) school = parts.splice(si,1)[0];
+  let si = parts.findIndex(p=>SCHOOL_RE.test(p) && !BOARD_ONLY.test(p)); if(si<0) si = parts.findIndex(p=>SCHOOL_RE.test(p)); if(si>=0 && !school) school = parts.splice(si,1)[0];
   if(!field){ const fi = parts.findIndex(p=>!CITY_RE.test(p) && !SCHOOL_RE.test(p) && p.length<60 && /[a-z]/i.test(p)); if(fi>=0 && fi < 2) field = parts.splice(fi,1)[0]; }
   if(!school){ const ri = parts.findIndex(p=>!CITY_RE.test(p) && p.length>3); if(ri>=0) school = parts.splice(ri,1)[0]; }
   return {degree, field, school, from, to, grade};
@@ -1567,7 +1581,7 @@ function afkParse(text){
   if(locLine) K.city = locLine[1].trim();
   else { for(const l of lines.slice(0,6)){ if(!CONTACT_LINE.test(l)) continue; const c = l.split(/\s*[|•·]\s*/).find(x=>CITY_RE.test(x.trim()) || /,\s*(india|[A-Z][a-z]+)$/.test(x.trim()) && !/@|\d{5}/.test(x)); if(c){ K.city = c.trim(); break; } } }
   K.contactTop = lines.slice(0,6).some(l=>/@/.test(l)) && lines.slice(0,6).some(l=>/\d{5}/.test(l));
-  let key='top', cur=null, pend=null; const sum=[];
+  let key='top', cur=null, pend=null, pair=null; const sum=[];
   blocks.forEach(b=>{
     if(b.type==='head'){ key = /language/i.test(b.text) ? 'languages' : /contact|personal/i.test(b.text) ? 'contact' : keyOf(b.text); K.heads.push({text:b.text, key}); cur=null; return; }
     const t = (b.text||'').trim(); if(!t) return;
@@ -1595,12 +1609,14 @@ function afkParse(text){
         const ys = te.match(/\b(?:19|20)\d{2}\b/g)||[], board = (t.match(/\b(?:CBSE|ICSE|ISC|NIOS|[A-Z]{2,6}\s+Board|State\s+Board|[A-Z][a-z]+\s+Board)\b/)||[''])[0];
         const g = (t.match(new RegExp(GRADE_RE.source,'gi'))||[]);
         const firstIs12 = t.search(c12) < t.search(c10);
-        const mk = (deg, y, gr) => ({degree:deg, field:'', school:board, from:'', to:y||'', grade:gr||''});
+        const sn = schoolName(t), mk = (deg, y, gr) => ({degree:deg, field:'', school:sn || board, from:'', to:y||'', grade:gr||''});
         const e12 = mk('Class XII', firstIs12 ? ys[0] : ys[1], firstIs12 ? g[0] : g[1]), e10 = mk('Class X', firstIs12 ? ys[1] : ys[0], firstIs12 ? g[1] : g[0]);
-        K.edu.push(firstIs12 ? e12 : e10, firstIs12 ? e10 : e12); return; }
+        K.edu.push(firstIs12 ? e12 : e10, firstIs12 ? e10 : e12); pair = sn ? null : [e12, e10]; return; }
       if(DEG_RE.test(t)){ K.edu.push(afkEdu(te)); return; }
       /* the college / years / grade often sit on the line under the degree: they belong to it, not to certifications */
       const last = K.edu[K.edu.length-1];
+      /* "Mount Litera Zee School, CBSE" under "Class XII and Class X": it is both entries' school */
+      if(pair && last===pair[1] || pair && last===pair[0]){ const sn2 = schoolName(te); if(sn2){ pair.forEach(e=>{ e.school = sn2; }); const ys2 = te.match(/\b(?:19|20)\d{2}\b/g)||[], g2 = te.match(new RegExp(GRADE_RE.source,'gi'))||[]; pair.forEach((e,i)=>{ if(!e.to && ys2[i]) e.to = ys2[i]; if(!e.grade && g2[i]) e.grade = g2[i]; }); pair = null; return; } }
       if(last && !/certif|qualified|course|nptel|udemy|coursera|exam|award|training|licen[cs]e/i.test(t) && (SCHOOL_RE.test(t) || GRADE_RE.test(t) || /\b(?:19|20)\d{2}\b/.test(te))){
         const e2 = afkEdu(te); if(!last.school && e2.school) last.school = e2.school; else if(!last.school && e2.field) last.school = e2.field;
         ['from','to','grade'].forEach(f=>{ if(!last[f] && e2[f]) last[f] = e2[f]; }); return; }
@@ -2715,6 +2731,11 @@ function textToBlocks(text){
           || (pb.type==='bullet' && /[.;,]$/.test(t) && !/[.!?]$/.test(pb.text) && t.length < 90))){
       pb.text = /[A-Za-z]-$/.test(pb.text) && /^[a-z]/.test(t) ? pb.text + t : pb.text + ' ' + t; continue; }
     let next=''; for(let j=i+1;j<lines.length;j++){ if(lines[j]){ next=lines[j]; break; } }
+    /* "Jun 2020 – Aug 2024 | First Division": the dates belong to the entry above, the rest is plain text */
+    { const dl = t.match(new RegExp('^\\s*(' + DATE_RE.source + ')\\s*(?:[|·,—–-]\\s*)?(.*)$','i'));
+      const pe = blocks[blocks.length-1];
+      if(dl && dl.index===0 && pe && (pe.type==='bold' || pe.type==='para') && !pe.date && pe.text.length<110){
+        pe.type = 'bold'; pe.date = dl[1].trim(); const restT = dl[dl.length-1].trim(); if(restT) blocks.push({type:'para', text:restT}); continue; } }
     /* a grade line under a degree ("First Division", "CGPA 8.2") stays plain text */
     if(t.length<40 && /^(first|second|third)\s+division|^(cgpa|gpa|percentage|marks)\b|^\d{1,3}(\.\d+)?\s*%$/i.test(t)){ blocks.push({type:'para', text:t}); continue; }
     if(t.length<110 && (DATE_RE.test(t) || BUL.test(next))){ const m = t.match(DATE_TAIL) || t.match(DATE_TAIL_BARE); const b = m ? {type:'bold', text:m[1].trim(), date:m[2].trim()} : {type:'bold', text:t};
