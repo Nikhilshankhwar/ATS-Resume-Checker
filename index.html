@@ -1177,6 +1177,7 @@ const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.
 const DATE_RE = new RegExp("((?:0?[1-9]|1[0-2])\\/\\d{4}|"+MONTH+"\\s+\\d{4}|\\b(?:19|20)\\d{2}\\b)\\s*(?:[-–—]|to)\\s*((?:0?[1-9]|1[0-2])\\/\\d{4}|"+MONTH+"\\s+\\d{4}|\\b(?:19|20)\\d{2}\\b|present|current|till date)","i");
 const RANGE_G = new RegExp(DATE_RE.source,'gi');
 const DATE_TAIL = new RegExp("^(.+?)\\s*(?:[—–|,]|\\s-)\\s*(" + DATE_RE.source + ")\\s*$","i");
+const DATE_TAIL_BARE = new RegExp("^(.+?[A-Za-z.)])\\s+(" + DATE_RE.source + ")\\s*$","i");   /* "Company City Aug 2024 – Present" with no separator */
 const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 const MON_NAME = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const NOW = new Date(); const NOW_YM = NOW.getFullYear()*12 + NOW.getMonth();
@@ -1894,7 +1895,7 @@ function runSat(){
           <div class="gauge-num"><span class="n">${total}</span><span class="u">/ 100</span></div></div>
         <div class="verdict"><span class="stamp" style="color:${color}">${word}</span>
           ${R.J ? `<div class="jobfit" style="border-color:${R.fit>=65?'var(--good)':R.fit>=50?'var(--warn)':'var(--bad)'}"><b style="color:${R.fit>=65?'var(--good)':R.fit>=50?'var(--warn)':'var(--bad)'}">Job match: ${R.fit}%</b><span>${R.J.hard.length ? `${R.J.hardHit.length} of ${R.J.hard.length} key skills for this job are in your resume.` : 'No specific skills could be read from the job description.'} ${R.fit<35 ? 'This resume does not fit this job, so an ATS would rank it low however well it is written.' : R.fit<50 ? 'This is a weak fit for this job.' : R.fit<65 ? 'A partial fit: add the missing skills you really have.' : 'A good fit for this job.'}${R.capped ? ' The overall score is limited by this.' : ''}${R.J.short ? ' The job description is very short, so paste the full job posting for an accurate check.' : ''}</span></div>` : ''}
-          ${R.J && R.capped && R.raw > total ? `<div class="capnote" role="note"><b>Why ${R.raw} → ${total}?</b> Without the job description your resume scores <b>${R.raw}</b>. For this job only ${R.J.hardHit.length} of ${R.J.hard.length} required skills match (job match ${R.fit}%), so the score is held at <b>${total}</b>. ${R.J.hardMiss.length ? `Add the ones you really have: <b>${esc(R.J.hardMiss.slice(0,6).join(', '))}</b>.` : ''} Clear the job box to see the general score again.</div>` : ''}
+          ${R.J && R.capped && R.raw > total ? `<div class="capnote" role="note"><b>Why ${R.raw} → ${total}?</b> Without the job description your resume scores <b>${R.raw}</b>. For this job only ${R.J.hardHit.length} of ${R.J.hard.length} required skills match (job match ${R.fit}%), so the score is held at <b>${total}</b>. ${R.J.hardMiss.length ? `Add the ones you really have: <b>${esc(R.J.hardMiss.slice(0,6).map(prettySkill).join(', '))}</b>.` : ''} Clear the job box to see the general score again.</div>` : ''}
           <p><b style="color:var(--ink)">${passed} of ${live.length} checks passed.</b> ${total>=80?"This should parse cleanly and read well to a recruiter.":total>=60?"A solid base with clear gaps. Work through the items marked to fix.":"Several issues are likely costing you interviews. Start with the red items."}</p>${delta}
           <div class="row" style="margin-top:10px;">${autoFixPlan(resumeEl.value, jd).txt!==resumeEl.value?'<button id="applyAll" class="btn sm dark" type="button">Apply all quick fixes</button>':''}${(()=>{ const nb = findBlanks(stripNotes(resumeEl.value)).length; return nb ? `<button id="fillNow" class="btn sm" type="button">Fill ${nb} blank${nb>1?'s':''} in [brackets]</button>` : ''; })()}<button id="rerunBtn" class="btn sm" type="button">Check again</button></div>${fixNote?`<p class="fixnote">${esc(fixNote)}</p>`:''}</div>
       </div>
@@ -2333,6 +2334,11 @@ function applyNumbers(){
 const SKILL_GENERIC = new Set(['sales','teaching','clinical','billing','estimation','costing','compliance','scheduling','sourcing','screening','logistics','onboarding','data entry','negotiation','forecasting','valuation','reconciliation','customer service','customer support','account management','android','swift','ups','welding','piping','mis','soc','iam','rails','helm','metro','railway','railways','safety','cloud','solar','renewable','oil and gas','lean','automation','documentation','switching','routing']);
 let skMsg = '', skUndoText = null, skJdOnly = [];
 function prettySkill(p){
+  /* keep the job description's own spelling when it uses capitals inside the word (IEDScout, STATCOM, SICAM) */
+  try{ const jd = (typeof jdEl!=='undefined' && jdEl && jdEl.value) || '';
+    if(jd){ const pat = p.split(' ').map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s-]+');
+      const m = jd.match(new RegExp('(?:^|[^A-Za-z0-9])(' + pat + ')(?![A-Za-z0-9])','i'));
+      if(m && /[A-Z]/.test(m[1].replace(/^\S/,''))) return m[1].replace(/\s+/g,' '); } }catch(e){}
   return p.split(' ').map(w=>{
     if(/^(and|of|the)$/.test(w)) return w;
     if(/\d/.test(w) || (w.replace(/[^a-z]/g,'').length<=3 && !/^(git|pid|lean)$/.test(w)) || /^(scada|nist|siem|nmap|bess|etap|eplan|jira|goose|hmi)$/.test(w)) return w.toUpperCase();
@@ -2709,7 +2715,11 @@ function textToBlocks(text){
           || (pb.type==='bullet' && /[.;,]$/.test(t) && !/[.!?]$/.test(pb.text) && t.length < 90))){
       pb.text = /[A-Za-z]-$/.test(pb.text) && /^[a-z]/.test(t) ? pb.text + t : pb.text + ' ' + t; continue; }
     let next=''; for(let j=i+1;j<lines.length;j++){ if(lines[j]){ next=lines[j]; break; } }
-    if(t.length<110 && (DATE_RE.test(t) || BUL.test(next))){ const m = t.match(DATE_TAIL); blocks.push(m ? {type:'bold', text:m[1].trim(), date:m[2].trim()} : {type:'bold', text:t}); }
+    /* a grade line under a degree ("First Division", "CGPA 8.2") stays plain text */
+    if(t.length<40 && /^(first|second|third)\s+division|^(cgpa|gpa|percentage|marks)\b|^\d{1,3}(\.\d+)?\s*%$/i.test(t)){ blocks.push({type:'para', text:t}); continue; }
+    if(t.length<110 && (DATE_RE.test(t) || BUL.test(next))){ const m = t.match(DATE_TAIL) || t.match(DATE_TAIL_BARE); const b = m ? {type:'bold', text:m[1].trim(), date:m[2].trim()} : {type:'bold', text:t};
+      const ct = b.text.match(CITY_TAIL); if(ct && ct.index>3 && !/[,|·–\-(]\s*$/.test(b.text.slice(0, ct.index))) b.text = b.text.slice(0, ct.index).trim() + ', ' + b.text.slice(ct.index).trim();
+      blocks.push(b); }
     else blocks.push({type:'para', text:t});
   }
   return blocks;
