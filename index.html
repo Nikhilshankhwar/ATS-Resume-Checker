@@ -2400,6 +2400,11 @@ function applyNumbers(){
 /* ---------- skills finder: skills you used but did not list ---------- */
 const SKILL_GENERIC = new Set(['sales','teaching','clinical','billing','estimation','costing','compliance','scheduling','sourcing','screening','logistics','onboarding','data entry','negotiation','forecasting','valuation','reconciliation','customer service','customer support','account management','android','swift','ups','welding','piping','mis','soc','iam','rails','helm','metro','railway','railways','safety','cloud','solar','renewable','oil and gas','lean','automation','documentation','switching','routing']);
 let skMsg = '', skUndoText = null, skJdOnly = [];
+/* a skill is in the text if any of its other names is, singular or plural ("drug interaction checks" has drug interactions) */
+function hasSkill(name, text){
+  const n = name.toLowerCase().trim(), g = SKILL_GROUPS.find(x=> x.includes(n)) || [n];
+  return g.some(p=> phraseIn(p, text) || phraseIn(p.replace(/(?:es|s)$/,''), text) || (/\s/.test(p) && phraseIn(p.split(/\s+/).map((w,i,a)=> i===a.length-1 ? w.replace(/(?:es|s)$/,'') : w).join(' '), text)));
+}
 /* how the job match number is worked out, so users can check it themselves */
 function fitBreakdown(R){
   const F = R.fitInfo; if(!F || F.skill===null) return '';
@@ -2432,7 +2437,7 @@ function skillParts(){
 function findUnlistedSkills(){
   const p = skillParts(), noLinks = x => x.replace(/\S+@\S+|(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+\.(?:com|in|io|org|net|dev|me|co)(?:\/\S*)?/gi,' ');
   const body = noLinks(p.body).toLowerCase(), listed = p.listed.toLowerCase();
-  return SKILL_PHRASES.filter(k=> !SKILL_GENERIC.has(k) && phraseIn(k, body) && !phraseIn(k, listed));
+  return SKILL_PHRASES.filter(k=> !SKILL_GENERIC.has(k) && phraseIn(k, body) && !hasSkill(k, listed));
 }
 function addSkillsToText(text, list){
   const lines = text.split('\n'); let h=-1, end=lines.length, contactSeen=false, n=0;
@@ -2503,7 +2508,7 @@ Return only JSON: {"evidenced":[{"skill":"...","evidence":"..."}],"jd_only":["..
       .filter(x=> x && typeof x.skill==='string' && x.skill.trim().length>1 && x.skill.length<50)
       .filter(x=> (typeof x.evidence==='string' && x.evidence.trim().length>5 && body.includes(norm(x.evidence).replace(/[.…]+$/,''))) || phraseIn(x.skill.toLowerCase(), body))
       .map(x=> x.skill.trim());
-    skJdOnly = (res && Array.isArray(res.jd_only) ? res.jd_only : []).filter(x=> typeof x==='string' && x.trim() && x.length<50 && !phraseIn(x.toLowerCase(), all)).map(x=>x.trim()).slice(0,10);
+    skJdOnly = (res && Array.isArray(res.jd_only) ? res.jd_only : []).filter(x=> typeof x==='string' && x.trim() && x.length<50 && !hasSkill(x, all)).map(x=>x.trim()).slice(0,10);
     aiBusy = false;
     if(found.length) skApply(found, 'AI added');
     else { skMsg = 'The AI found no further skills in your experience that are missing from your Skills section.'; runSat(); }
