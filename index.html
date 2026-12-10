@@ -647,6 +647,7 @@ html,body{overflow-x:clip}
 
 .hero::before{transform:perspective(560px) rotateX(calc(66deg - var(--hp,0) * 24deg)) translateY(calc(var(--hp,0) * -40px))}
 .hero-in > *:not(.upcard){transition:transform .1s linear}
+.fitcalc{margin-top:8px;font-size:13.5px}.fitcalc summary{cursor:pointer;color:var(--acc,#0f766e);font-weight:600}.fitcalc p{margin:6px 0}.fitcalc table{border-collapse:collapse;margin:6px 0;font-size:13px}.fitcalc td,.fitcalc th{border:1px solid var(--line,#ddd);padding:3px 8px;text-align:left}
 .capnote{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(214,140,40,.10);border:1px solid rgba(214,140,40,.45);font-size:14px;line-height:1.5}
 </style>
 <meta name="google-adsense-account" content="ca-pub-7195851396777901">
@@ -1829,15 +1830,16 @@ function analyse(resume, jd){
   const tw = cats.reduce((a,c)=>a+c.weight,0);
   let total = Math.round(cats.reduce((a,c)=>a+c.score*c.weight,0)/tw);
   /* a well-written resume for the wrong job must not pass: job fit caps the score */
-  let fit = null, capped = false; const raw = (jd && jd.trim()) ? analyse(resume, '').total : total;  /* the same score the page shows with the job box empty */
+  let fit = null, capped = false, fitInfo = null; const raw = (jd && jd.trim()) ? analyse(resume, '').total : total;  /* the same score the page shows with the job box empty */
   if(J){
     const tc = cats.find(c=>c.id==='tailor'), hardRatio = J.hard.length ? J.hardHit.length/J.hard.length : null;
     fit = Math.round(hardRatio!==null ? Math.min(tc.score, hardRatio*100*0.7 + tc.score*0.3) : tc.score);
+    fitInfo = {skill: hardRatio!==null ? hardRatio*100 : null, tScore: tc.score, mix: hardRatio!==null ? hardRatio*100*0.7 + tc.score*0.3 : null, parts: tc.checks.filter(k=>k.status!=='na').map(k=>({name:k.name, score:k.score, w:k.w}))};
     const cap = fit<20 ? 35 : fit<35 ? 48 : fit<50 ? 60 : fit<65 ? 74 : 100;
     if(total > cap){ total = cap; capped = true; }
   }
   if(fileInfo && fileInfo.scanned && total > 40){ total = 40; capped = true; }
-  return {total, raw, cats, checks, J, bullets, fit, capped};
+  return {total, raw, cats, checks, J, bullets, fit, capped, fitInfo};
 }
 
 /* ---------- report ---------- */
@@ -1910,8 +1912,8 @@ function runSat(){
         <div class="gauge"><svg viewBox="0 0 132 132"><circle class="track" cx="66" cy="66" r="${r}"/><circle class="fill" cx="66" cy="66" r="${r}" stroke="${color}" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg>
           <div class="gauge-num"><span class="n">${total}</span><span class="u">/ 100</span></div></div>
         <div class="verdict"><span class="stamp" style="color:${color}">${word}</span>
-          ${R.J ? `<div class="jobfit" style="border-color:${R.fit>=65?'var(--good)':R.fit>=50?'var(--warn)':'var(--bad)'}"><b style="color:${R.fit>=65?'var(--good)':R.fit>=50?'var(--warn)':'var(--bad)'}">Job match: ${R.fit}%</b><span>${R.J.hard.length ? `${R.J.hardHit.length} of ${R.J.hard.length} key skills for this job are in your resume (${Math.round(R.J.hardHit.length/Math.max(1,R.J.hard.length)*100)}%). Job match counts these skills for 70% and the job title, soft skills and other job terms for 30%.` : 'No specific skills could be read from the job description.'} ${R.fit<35 ? 'This resume does not fit this job, so an ATS would rank it low however well it is written.' : R.fit<50 ? 'This is a weak fit for this job.' : R.fit<65 ? 'A partial fit: add the missing skills you really have.' : 'A good fit for this job.'}${R.capped ? ' The overall score is limited by this.' : ''}${R.J.short ? ' The job description is very short, so paste the full job posting for an accurate check.' : ''}</span></div>` : ''}
-          ${R.J && R.capped && R.raw > total ? `<div class="capnote" role="note"><b>Why ${R.raw} → ${total}?</b> Without the job description your resume scores <b>${R.raw}</b>. For this job only ${R.J.hardHit.length} of ${R.J.hard.length} required skills match (${Math.round(R.J.hardHit.length/Math.max(1,R.J.hard.length)*100)}%). Job match is ${R.fit}%: skills count 70%, and the job title, soft skills and other job terms count 30%. So the score is held at <b>${total}</b>. ${R.J.hardMiss.length ? `Add the ones you really have: <b>${esc(R.J.hardMiss.slice(0,6).map(prettySkill).join(', '))}</b>.` : ''} Clear the job box to see the general score again.</div>` : ''}
+          ${R.J ? `<div class="jobfit" style="border-color:${R.fit>=65?'var(--good)':R.fit>=50?'var(--warn)':'var(--bad)'}"><b style="color:${R.fit>=65?'var(--good)':R.fit>=50?'var(--warn)':'var(--bad)'}">Job match: ${R.fit}%</b><span>${R.J.hard.length ? `${R.J.hardHit.length} of ${R.J.hard.length} key skills for this job are in your resume (${Math.round(R.J.hardHit.length/Math.max(1,R.J.hard.length)*100)}%). Job match counts these skills for 70% and all the job checks (skills, title, soft skills, other terms) for 30%.` : 'No specific skills could be read from the job description.'} ${R.fit<35 ? 'This resume does not fit this job, so an ATS would rank it low however well it is written.' : R.fit<50 ? 'This is a weak fit for this job.' : R.fit<65 ? 'A partial fit: add the missing skills you really have.' : 'A good fit for this job.'}${R.capped ? ' The overall score is limited by this.' : ''}${R.J.short ? ' The job description is very short, so paste the full job posting for an accurate check.' : ''}</span>${fitBreakdown(R)}</div>` : ''}
+          ${R.J && R.capped && R.raw > total ? `<div class="capnote" role="note"><b>Why ${R.raw} → ${total}?</b> Without the job description your resume scores <b>${R.raw}</b>. For this job only ${R.J.hardHit.length} of ${R.J.hard.length} required skills match (${Math.round(R.J.hardHit.length/Math.max(1,R.J.hard.length)*100)}%). Job match is ${R.fit}%: key skills count 70%, and the job checks (skills, title, soft skills, other terms) count 30%. So the score is held at <b>${total}</b>. ${R.J.hardMiss.length ? `Add the ones you really have: <b>${esc(R.J.hardMiss.slice(0,6).map(prettySkill).join(', '))}</b>.` : ''} Clear the job box to see the general score again.</div>` : ''}
           <p><b style="color:var(--ink)">${passed} of ${live.length} checks passed.</b> ${total>=80?"This should parse cleanly and read well to a recruiter.":total>=60?"A solid base with clear gaps. Work through the items marked to fix.":"Several issues are likely costing you interviews. Start with the red items."}</p>${delta}
           <div class="row" style="margin-top:10px;">${autoFixPlan(resumeEl.value, jd).txt!==resumeEl.value?'<button id="applyAll" class="btn sm dark" type="button">Apply all quick fixes</button>':''}${(()=>{ const nb = findBlanks(stripNotes(resumeEl.value)).length; return nb ? `<button id="fillNow" class="btn sm" type="button">Fill ${nb} blank${nb>1?'s':''} in [brackets]</button>` : ''; })()}<button id="rerunBtn" class="btn sm" type="button">Check again</button></div>${fixNote?`<p class="fixnote">${esc(fixNote)}</p>`:''}</div>
       </div>
@@ -2349,6 +2351,18 @@ function applyNumbers(){
 /* ---------- skills finder: skills you used but did not list ---------- */
 const SKILL_GENERIC = new Set(['sales','teaching','clinical','billing','estimation','costing','compliance','scheduling','sourcing','screening','logistics','onboarding','data entry','negotiation','forecasting','valuation','reconciliation','customer service','customer support','account management','android','swift','ups','welding','piping','mis','soc','iam','rails','helm','metro','railway','railways','safety','cloud','solar','renewable','oil and gas','lean','automation','documentation','switching','routing']);
 let skMsg = '', skUndoText = null, skJdOnly = [];
+/* how the job match number is worked out, so users can check it themselves */
+function fitBreakdown(R){
+  const F = R.fitInfo; if(!F || F.skill===null) return '';
+  const r1 = x => (Math.round(x*10)/10).toString(), tw = F.parts.reduce((a,k)=>a+k.w,0);
+  const rows = F.parts.map(k=>`<tr><td>${esc(k.name)}</td><td>${Math.round(k.score)}%</td><td>×${r1(k.w)}</td></tr>`).join('');
+  const lim = F.tScore < F.mix ? `<p>The mix (${r1(F.mix)}%) is higher than the job checks score, so job match uses the lower one: <b>${R.fit}%</b>.</p>` : '';
+  return `<details class="fitcalc"><summary>How ${R.fit}% is worked out</summary>
+    <p>Key skills <b>${r1(F.skill)}%</b> × 0.7 = ${r1(F.skill*0.7)}<br>Job checks <b>${r1(F.tScore)}%</b> × 0.3 = ${r1(F.tScore*0.3)}<br>Total = ${r1(F.mix)} → <b>${Math.round(F.mix)}%</b></p>${lim}
+    <p>Job checks score is the weighted average of the "Job match" checks in your report:</p>
+    <table><tr><th>Check</th><th>Score</th><th>Weight</th></tr>${rows}</table>
+    <p class="hint">(${F.parts.map(k=>Math.round(k.score)+'×'+r1(k.w)).join(' + ')}) ÷ ${r1(tw)} = ${r1(F.tScore)}%</p></details>`;
+}
 function prettySkill(p){
   /* keep the job description's own spelling when it uses capitals inside the word (IEDScout, STATCOM, SICAM) */
   try{ const jd = (typeof jdEl!=='undefined' && jdEl && jdEl.value) || '';
