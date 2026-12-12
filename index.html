@@ -1725,9 +1725,14 @@ function afkParse(text){
     if(key==='experience'){
       const dm = DATE_RE.test(t);
       const lone = b.type!=='bullet' && !dm && t.split(/\s+/).length<=7 && ROLE_RE.test(t) && !/[.;:]$/.test(t);
-      const head = lone || b.type==='bold' || !!b.date || (dm && b.type!=='bullet') || (b.type==='bullet' && t.length<150 && /[·|]/.test(t) && (COMPANY_RE.test(t) || /\b\d+\s*\+?\s*(?:months?|years?|yrs?)\b/i.test(t) || dm));
+      /* "SCADA and RTU Engineer | Synergy Systems and Solutions" with the city and dates on the next line */
+      const segs = t.split(/\s*(?:[|·–—@]|\s-\s|,|\sat\s)\s*/).map(x=>x.trim()).filter(Boolean);
+      const titleCo = b.type!=='bullet' && !dm && segs.length>=2 && segs.length<=4 && t.split(/\s+/).length<=14 && !/[.;:!?]$/.test(t)
+        && segs.every(x=>x.split(/\s+/).length<=7) && segs.some(x=>ROLE_RE.test(x) && /^[A-Z]/.test(x) && !/\d|\b(?:a|an|the|my|our|of\s+\d)\b/i.test(x) && !/^[A-Za-z]+(?:ed|ing)\b/.test(x))
+        && segs.some(x=>!ROLE_RE.test(x) && (COMPANY_RE.test(x) || /^[A-Z][\w&.'-]*(?:\s+(?:[A-Z&][\w&.'-]*|and|of|&))*$/.test(x)));
+      const head = lone || titleCo || b.type==='bold' || !!b.date || (dm && b.type!=='bullet') || (b.type==='bullet' && t.length<150 && /[·|]/.test(t) && (COMPANY_RE.test(t) || /\b\d+\s*\+?\s*(?:months?|years?|yrs?)\b/i.test(t) || dm));
       /* a line that is only a place ("New Delhi, Delhi, India") is the job's location */
-      const placeOnly = b.type!=='bullet' && !dm && t.split(/\s+/).length<=6 && t.split(',').every(x=> CITY_RE.test(x.trim()) || /^(?:[A-Z][a-z]+\s?){1,3}$/.test(x.trim())) && CITY_RE.test(t.split(',')[0].trim());
+      const placeOnly = b.type!=='bullet' && !dm && !b.date && t.split(/\s+/).length<=6 && t.split(',').every(x=> CITY_RE.test(x.trim()) || /^(?:[A-Z][a-z]+\s?){1,3}$/.test(x.trim())) && CITY_RE.test(t.split(',')[0].trim());
       if(placeOnly && cur && !cur.desc.length){ if(!cur.loc) cur.loc = t.split(',')[0].trim(); return; }
       /* a line with only the company (and maybe its city), above or below the job title */
       const coOnly = !head && b.type!=='bullet' && !dm && t.split(/\s+/).length<=9 && !/[.;:]$/.test(t) && !ROLE_RE.test(t.split(/[,|]/)[0]) && (COMPANY_RE.test(t) || (!cur || !cur.desc.length) && /^[A-Z][\w&.'-]*(?:\s+(?:[A-Z&][\w&.'-]*|and|of))*(?:\s*,\s*[A-Z][\w .]+)*$/.test(t));
