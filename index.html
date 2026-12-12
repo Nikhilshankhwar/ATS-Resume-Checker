@@ -1290,7 +1290,10 @@ function jdTitle(jd){
   let m = jd.match(/(?:job title|job role|position title|designation)\s*[:\-]\s*([^\n;|]{3,90})/i);
   if(m) return m[1].trim().replace(/[.:]+$/,'');
   const first = (jd.split('\n').map(l=>l.trim()).find(Boolean)||'');
-  const firstCore = first.split(/\s+[-–—|]\s+|\s*\|\s*/)[0].replace(/^(?:job\s*title|role|position)\s*[:\-]\s*/i,'');
+  let firstCore = first.split(/\s+[-–—|]\s+|\s*\|\s*/)[0].replace(/^(?:job\s*title|role|position)\s*[:\-]\s*/i,'');
+  /* "Engineer - SCADA, Telecom, Cybersecurity": the part after the dash names the field */
+  const fieldPart = (first.split(/\s+[-–—]\s+/)[1]||'').trim();
+  if(new RegExp("^(?:(?:senior|sr\\.?|junior|jr\\.?|assistant|associate|deputy|principal|lead)\\s+)?(?:"+ROLE_NOUN+")$","i").test(firstCore.trim()) && fieldPart && fieldPart.split(/\s+/).length<=6 && !/\d|\b(?:i{1,3}|iv|v)\b/i.test(fieldPart) && !CITY_RE.test(fieldPart) && !new RegExp("\\b(?:"+ROLE_NOUN+")s?\\b","i").test(fieldPart) && !/\b(?:remote|hybrid|onsite|on-site|full[- ]time|part[- ]time|contract|intern(?:ship)?|urgent)\b/i.test(fieldPart)) firstCore = fieldPart.replace(/\s+,/g,',').replace(/[.,;]+$/,'') + ' ' + firstCore.trim();
   if(firstCore.length<=90 && new RegExp("\\b("+ROLE_NOUN+")s?\\b","i").test(firstCore) && !/[.!?]$/.test(firstCore) && firstCore.split(/\s+/).length<=12 && !/^(?:we|our|you|are|join|looking|hiring|about|company|the|an?|this|job description)\b/i.test(firstCore) && !/\b(?:is|are|will|join|looking|hiring|seeking|responsible)\b/i.test(firstCore)) return firstCore.replace(/[:\-–]+$/,'').trim();
   m = jd.match(/(?:^|\n)\s*(?:position|role)\s*[:\-]\s*([^\n;|]{3,90})/i);
   if(m && new RegExp("\\b("+ROLE_NOUN+")s?\\b","i").test(m[1])) return m[1].trim().replace(/[.:]+$/,'');
@@ -1307,6 +1310,12 @@ function cleanTerm(t){
   t = t.replace(/^(?:a|an|the|both|either|strong|good|basic|advanced|hands-on|in-depth|solid|sound|working|proven|excellent|deep|thorough|at least|knowledge of|experience in|experience with|tools like|tools such as|such as|e\.g\.?|eg|including|like)\s+/i,'').replace(/\s+(?:skills?|tools?|concepts?|principles?|knowledge|experience|software|platforms?|is a plus|preferred|required|etc)\.?$/i,'').replace(/[.:;,\-–]+$/,'').trim();
   return t;
 }
+function jdFirms(jd){
+  const firm = new Set(); for(const m of jd.matchAll(/\b(?:employment with|join|joining|about|welcome to)\s+([A-Z][A-Za-z&]{1,15})\b|\b([A-Z][A-Za-z&]{1,15})\s+(?:in\s+)?(?:India|Inc|Ltd|Limited|Pvt|LLP)\b/g)){ const f = (m[1]||m[2]).toLowerCase(); if(!STOPWORDS.has(f) && !JD_GENERIC.has(f) && !SKILL_PHRASES.includes(f) && !/^(?:us|our|the|a|an)$/.test(f)) firm.add(f); }
+  return firm;
+}
+/* hiring small print (background verification, equal opportunity, privacy) is not part of the job */
+const JD_SMALLPRINT = /\b(?:bgv|background (?:verification|check|screening)s?|equal (?:employment )?opportunit(?:y|ies)|eeo|reasonable accommodations?|privacy (?:notice|policy|statement)|recruitment (?:fraud|scam)s?|fraudulent (?:job|offer|recruit\w*)|data protection)\b/i;
 function extractJdTerms(jd){
   jd = expandSlash(normAbbr(jd));
   const out = new Map(), addT = (t, w)=>{ t = cleanTerm(t); const low = t.toLowerCase(); if(!t || t.length<2 || t.length>40) return;
@@ -1346,8 +1355,7 @@ function extractJdTerms(jd){
     m[1].split(/,|\/|;|\band\b|\bor\b|\bwith\b|\bincluding\b|\blike\b|\bsuch as\b|\betc\b/i).forEach(p=> addT(p, 1));
   }
   /* the employer's own name ("WSP in India", "Employment with WSP India") is not a skill */
-  const firm = new Set(); for(const m of jd.matchAll(/\b(?:employment with|join|joining|about|welcome to)\s+([A-Z][A-Za-z&]{1,15})\b|\b([A-Z][A-Za-z&]{1,15})\s+(?:in\s+)?(?:India|Inc|Ltd|Limited|Pvt|LLP)\b/g)){ const f = (m[1]||m[2]).toLowerCase(); if(!STOPWORDS.has(f) && !JD_GENERIC.has(f) && !SKILL_PHRASES.includes(f) && !/^(?:us|our|the|a|an)$/.test(f)) firm.add(f); }
-  firm.forEach(f=> out.delete(f));
+  jdFirms(jd).forEach(f=> out.delete(f));
   return [...out.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
 }
 function matchJd(resume, jd){
@@ -1381,7 +1389,10 @@ function matchJd(resume, jd){
   const softHit = soft.filter(p=> /communicat/.test(p) ? commSoft || (p!=='communication' && phraseIn(p, resSoft)) : phraseIn(p, resSoft));
   const covered = new Set([...groups.flat(), ...soft].join(' ').split(/[\s/]+/).map(stem));
   const freq = {};
-  tokenize(jd).forEach(w=>{ if(!covered.has(stem(w)) && !w.split('/').every(p=> covered.has(stem(p))) && ![w, stem(w), stem(w)+'e'].some(x=> JD_GENERIC.has(x)) && !CITY_RE.test(w) && !/^(?:e\.g|i\.e|etc)$/.test(w)) freq[w]=(freq[w]||0)+1; });
+  /* "We believe in making the impossible possible...": a long paragraph about the company that names no skill is not part of the job */
+  const aboutUs = x => x.split(/\s+/).length>25 && (x.match(/\b(?:we|our|us|ours)\b/gi)||[]).length>=3 && !SKILL_PHRASES.some(k=> phraseIn(k, x.toLowerCase()));
+  const firms = jdFirms(jd), jdKw = jd.split(/\n/).filter(x=> !aboutUs(x)).join('\n').split(/\n|(?<=[.!?])\s+/).filter(x=> !JD_SMALLPRINT.test(x)).join('\n');
+  tokenize(jdKw).forEach(w=>{ if(firms.has(w)) return; if(!covered.has(stem(w)) && !w.split('/').every(p=> covered.has(stem(p))) && ![w, stem(w), stem(w)+'e'].some(x=> JD_GENERIC.has(x)) && !CITY_RE.test(w) && !/^(?:e\.g|i\.e|etc)$/.test(w)) freq[w]=(freq[w]||0)+1; });
   const tWords = new Set((jdTitle(jd)||'').toLowerCase().split(/[^a-z0-9+#]+/).map(stem));
   const FIELD_WORDS = new Set('run runs running us wpm per day days week weeks month months year years ensure handle handles handling see manage manages managed managing civil mechanical electrical electronics nursing nurse nurses staff software sales marketing finance financial accounting accounts engineering engineer engineers hospital hospitals patient patients company role candidate candidates team teams work working job'.split(' '));
   const top = Object.entries(freq).filter(e=> !tWords.has(stem(e[0])) && !FIELD_WORDS.has(e[0]) && !FIELD_WORDS.has(stem(e[0])) && e[0].replace(/[^a-z]/g,'').length>2 && !(DEG_RE.test(e[0]) && e[0].match(DEG_RE)[0].length >= e[0].length-1)).filter(e=> e[1]>=2 || /[0-9+#]/.test(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,14).map(e=>e[0]);
@@ -2443,7 +2454,8 @@ function prettySkill(p){
 }
 function skillParts(){
   const W = walk(resumeEl.value);
-  return {listed: (W.bySec.skills||[]).join('\n'), body: Object.keys(W.bySec).filter(k=>k!=='skills').map(k=>W.bySec[k].join('\n')).join('\n')};
+  /* a skill named in Certifications (BLS, CCNA) is already listed: the ATS reads that section too */
+  return {listed: (W.bySec.skills||[]).concat(W.bySec.certifications||[]).join('\n'), body: Object.keys(W.bySec).filter(k=>k!=='skills' && k!=='certifications').map(k=>W.bySec[k].join('\n')).join('\n')};
 }
 function findUnlistedSkills(){
   const p = skillParts(), noLinks = x => x.replace(/\S+@\S+|(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+\.(?:com|in|io|org|net|dev|me|co)(?:\/\S*)?/gi,' ');
