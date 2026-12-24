@@ -3244,8 +3244,8 @@ const TW = [250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,
 const PDF_MAP = {'‚':0x82,'„':0x84,'†':0x86,'‡':0x87,'‰':0x89,'‹':0x8B,'›':0x9B,'′':0x27,'″':0x22,'•':0x95,'–':0x96,'—':0x97,'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'…':0x85,'€':0x80,'™':0x99,'‣':0x95,'●':0x95,'▪':0x95,'·':0xB7};
 function pdfBytes(s){ s = s.replace(/[‐‑‒⁃−﹣－]/g,'-').replace(/[ -   　]/g,' ').replace(/[​-‍⁠﻿­]/g,'').replace(/→/g,'->').replace(/≥/g,'>=').replace(/≤/g,'<='); let o=''; for(const ch of s){ const c=ch.codePointAt(0); if(PDF_MAP[ch]) o+=String.fromCharCode(PDF_MAP[ch]); else if(c===9) o+=' '; else if(c>=32&&c<=126) o+=ch; else if(c>=160&&c<=255) o+=ch; else if(c===0x20B9) o+='Rs.'; else o+='?'; } return o; }
 
-function makePdf(blocks, t){
-  const PW=595.28, PH=841.89, k=kOf(t), air=t.airy?1.35:1, FD = FONTS[faceOf(t)];
+function makePdf0(blocks, t){
+  const PW=595.28, PH=841.89, k=kOf(t), air=(t.airy?1.35:1)*(t.fit?0.45:1), FD = FONTS[faceOf(t)];
   const width = (s,size,bold)=>{ const W = FD[bold?'b':'r'].w; let w=0; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); w += (c>=32&&c<=255 ? W[c-32] : 0) || 500; } return w/1000*size; };
   const wrap = (s,size,bold,maxW)=>{ const words=[], lines=[]; s.split(/\s+/).filter(Boolean).forEach(w=>{ while(width(w,size,bold)>maxW && w.length>1){ let n=w.length-1; while(n>1 && width(w.slice(0,n),size,bold)>maxW) n--; const cut = Math.max(w.lastIndexOf('/',n-1), w.lastIndexOf('-',n-1), w.lastIndexOf('.',n-1), w.lastIndexOf('@',n-1), w.lastIndexOf('_',n-1)); if(cut >= n*0.4) n = cut+1; words.push(w.slice(0,n)); w=w.slice(n); } words.push(w); }); let cur=''; words.forEach(w=>{ const n = cur ? cur+' '+w : w; if(width(n,size,bold)<=maxW || !cur) cur=n; else { lines.push(cur); cur=w; } }); if(cur) lines.push(cur); return lines; };
   const rgbA = h => [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -3265,7 +3265,7 @@ function makePdf(blocks, t){
     : `q ${P.toFixed(2)} 0 0 ${P.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im1 Do Q 0.6 w 0.85 0.87 0.89 RG ${x.toFixed(2)} ${y.toFixed(2)} ${P.toFixed(2)} ${P.toFixed(2)} re S`);
   /* th: ink, soft, headColor, head, nameColor, center */
   function draw(c, b){
-    if(b.type==='gap'){ c.y -= 10*k; return; }
+    if(b.type==='gap'){ c.y -= (t.fit?5:10)*k; return; }
     const th = c.th, hs = th.head;
     const cfg = {name:[18,true,0,5], contact:[9.5,false,0,2.5], head:[hs==='plain'?11.5:11,true,10,5.5], bold:[10,true,4,1.5], bullet:[9.5,false,0,1.5], para:[9.5,false,0,2.5]}[b.type];
     const size = (b.size||cfg[0])*k, bold = cfg[1], before = cfg[2]*k*air, after = cfg[3]*k*air, narrow = c.w<230;
@@ -3275,9 +3275,11 @@ function makePdf(blocks, t){
     const indent = rail + (b.type==='bullet' ? 12 : (b.type==='head' && hs==='bar') ? 9 : 0);
     const dateTxt = b.type==='bold' && b.date ? pdfBytes(b.date) : '', inline = dateTxt && !narrow, dateW = inline ? width(dateTxt,size,false) : 0;
     const lines = wrap(pdfBytes(b.text), size, bold, c.w-indent-(dateW?dateW+14:0));
-    const lh = size*1.3;
+    const lh = size*(t.fit?1.17:1.3);
     c.y -= before;
-    if(b.type==='head') need(c, lh+34);
+    /* keep a heading with the entry under it, and an entry title with its first bullet */
+    if(b.type==='head') need(c, lh + 9.5*k*1.3*2 + 6*k);
+    if(b.type==='bold') need(c, lh*lines.length + 9.5*k*1.3*2 + (dateTxt && !inline ? lh : 0));
     lines.forEach((ln,n)=>{
       need(c, lh); c.y -= lh;
       const P = pages[c.page];
@@ -3309,7 +3311,7 @@ function makePdf(blocks, t){
     s.side.forEach(b=> draw(cs, b));
     pages.forEach((p,n)=> pre[n].push(`${dark?ACC:TINT} rg ${sbX.toFixed(2)} 0 ${SBW} ${PH} re f`));
   } else {
-    const M = 46*(t.scale?0.9:1), c = col(M, PW-2*M, M, {ink:INK, soft:SOFT, headColor:ACC, head:t.head, nameColor:(t.tint||t.mono)?ACC:INK, center:t.align==='center' && !t.mono});
+    const M = 46*(t.scale?0.9:1)*(t.fit?0.75:1), c = col(M, PW-2*M, M, {ink:INK, soft:SOFT, headColor:ACC, head:t.head, nameColor:(t.tint||t.mono)?ACC:INK, center:t.align==='center' && !t.mono});
     let i = 0; const top=[]; while(i<blocks.length && (blocks[i].type==='name'||blocks[i].type==='contact')){ top.push(blocks[i]); i++; }
     if(t.band){
       const P = usePhoto ? 84 : 0, tx = M + (P ? P+18 : 0), tw = c.w - (P ? P+18 : 0);
@@ -3348,7 +3350,7 @@ function makePdf(blocks, t){
   };
   const tagBase = 'RSATAA+' + faceOf(t).charAt(0).toUpperCase() + faceOf(t).slice(1);
   objs[2] = fontObj(FD.r, tagBase+'-Regular'); objs[3] = fontObj(FD.b, tagBase+'-Bold');
-  makePdf.lastPages = pages.length;
+  makePdf0.lastPages = pages.length;
   const imgObj = usePhoto ? add(`<< /Type /XObject /Subtype /Image /Width ${photo.size} /Height ${photo.size} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${photo.bin.length} >>\nstream\n${photo.bin}\nendstream`) : 0;
   const kids=[];
   pages.forEach((o,n)=>{
@@ -3363,6 +3365,18 @@ function makePdf(blocks, t){
   pdf += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   const u8 = new Uint8Array(pdf.length); for(let n=0;n<pdf.length;n++) u8[n]=pdf.charCodeAt(n)&255;
   return u8;
+}
+/* a resume that runs a little onto page 2 is laid out once more with tighter spacing (same font size); kept only if it then fits on 1 page */
+function makePdf(blocks, t){
+  let u = makePdf0(blocks, t), n = makePdf0.lastPages; makePdf.fitted = false;
+  if(n===2 && !t.fit && t.layout!=='sidebar' && !t.band){
+    /* first tighter spacing at the same size, then text 5% smaller (body text never below 8.5 pt) */
+    for(const extra of [{fit:true}, {fit:true, kx:(t.kx||1)*0.95}]){
+      if(extra.kx && kOf(Object.assign({}, t, extra))*9.5 < 8.5) break;
+      const u2 = makePdf0(blocks, Object.assign({}, t, extra)); if(makePdf0.lastPages===1){ u = u2; n = 1; makePdf.fitted = true; break; }
+    }
+  }
+  makePdf.lastPages = n; return u;
 }
 const flatText = blocks => blocks.map(b=> b.type==='head' ? '\n'+b.text : b.type==='bullet' ? '• '+b.text : b.date ? `${b.text} — ${b.date}` : b.text).join('\n').trim();
 
