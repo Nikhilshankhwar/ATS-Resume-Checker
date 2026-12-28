@@ -3002,14 +3002,22 @@ function fitPages(root){
   (root||document).querySelectorAll('.pv-fit').forEach(w=>{ const pg = w.firstElementChild; if(!pg) return; const s = w.clientWidth/794; if(!s) return; pg.style.transform = `scale(${s})`; if(w.dataset.auto) w.style.height = Math.ceil(pg.offsetHeight*s)+'px'; });
 }
 function previewBlocks(){ const b = textToBlocks(stripNotes(resumeEl.value)); return b.filter(x=>x.type==='head').length>=2 ? b : textToBlocks(PREVIEW_SAMPLE); }
+/* the 18 template thumbnails are full resume previews, so they are drawn only when the template rack is near the screen */
+let rackLive = false;
 function renderRack(){
-  const blocks = previewBlocks();
-  $('rack').innerHTML = TEMPLATES.map(t=>`<button class="tpl" type="button" data-tpl="${t.id}" aria-pressed="${t.id===tplId}" aria-label="${esc(t.name)} template: ${esc(t.use)}. ${t.photo?'With photo':t.layout?'Two columns':'ATS-safe'}.${t.id===tplId?' Selected.':''}"><div class="pv-fit thumbfit" aria-hidden="true">${pvHtml(blocks, t.id===tplId ? curTpl() : t)}</div><div><b>${t.name}</b><small>${t.use}</small></div><span class="row" style="justify-content:space-between;gap:6px;"><span class="pick">${t.id===tplId?'● SELECTED':'○ SELECT'}</span><span class="badge ${t.photo?'photo':t.layout?'two':''}">${t.photo?'Photo':t.layout?'2 columns':'ATS-safe'}</span></span></button>`).join('');
+  const blocks = rackLive ? previewBlocks() : null;
+  $('rack').innerHTML = TEMPLATES.map(t=>`<button class="tpl" type="button" data-tpl="${t.id}" aria-pressed="${t.id===tplId}" aria-label="${esc(t.name)} template: ${esc(t.use)}. ${t.photo?'With photo':t.layout?'Two columns':'ATS-safe'}.${t.id===tplId?' Selected.':''}"><div class="pv-fit thumbfit" aria-hidden="true">${blocks ? pvHtml(blocks, t.id===tplId ? curTpl() : t) : ''}</div><div><b>${t.name}</b><small>${t.use}</small></div><span class="row" style="justify-content:space-between;gap:6px;"><span class="pick">${t.id===tplId?'● SELECTED':'○ SELECT'}</span><span class="badge ${t.photo?'photo':t.layout?'two':''}">${t.photo?'Photo':t.layout?'2 columns':'ATS-safe'}</span></span></button>`).join('');
   $('tplName').textContent = curTpl().name;
-  fitPages($('rack'));
+  if(blocks) fitPages($('rack'));
 }
 let skeletonArmed = false;
 $('rack').addEventListener('click', e=>{ const b = e.target.closest('[data-tpl]'); if(!b) return; tplId = b.dataset.tpl; store.set('rsat_tpl', tplId); skeletonArmed=false; $('skeletonBtn').textContent="Start from this template's blank outline"; renderRack(); renderPreview(); });
+(function(){
+  const go = ()=>{ if(rackLive) return; rackLive = true; renderRack(); };
+  if(typeof IntersectionObserver==='undefined'){ go(); return; }
+  const io = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); go(); } }, {rootMargin:'600px 0px'});
+  io.observe($('rack'));
+})();
 function skeleton(t){
   const S = {
     summary: "SUMMARY\n[Role] with [N] years of experience in [domain]. Strong in [skill 1], [skill 2] and [skill 3]. [One line on your biggest result or the kind of projects you deliver.]",
